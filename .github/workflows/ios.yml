@@ -1,0 +1,109 @@
+name: iOS build (Azelun)
+# Ücretsiz GitHub macOS makinesinde derler; EAS bulut derlemesi KULLANMAZ.
+# compile = imzasız derleme denemesi; release = arşiv + imzalı IPA + TestFlight yükleme.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "compile = imzasız derleme kontrolü; release = arşivle ve TestFlight'a yükle"
+        type: choice
+        options: [compile, release]
+        default: compile
+concurrency:
+  group: ios
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      TEAM_ID: 33N835G66U
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.3.app; xcodebuild -version
+      - name: Check required assets
+        working-directory: mobile
+        run: |
+          for f in assets/icon.png assets/adaptive.png; do test -f "$f" || { echo "::error::$f yok (depoya git add -f ile eklenmeli)"; exit 1; }; done
+      - name: Install JS deps
+        working-directory: mobile
+        run: npm ci
+      - name: Prebuild iOS (Expo)
+        working-directory: mobile
+        run: |
+          npx expo prebuild --platform ios --no-install
+          (cd ios && pod install)
+          ls ios
+          WS=$(ls -d ios/*.xcworkspace | head -1); echo "workspace: $WS"
+          echo "WORKSPACE=$WS" >> "$GITHUB_ENV"
+          echo "SCHEME=$(basename "$WS" .xcworkspace)" >> "$GITHUB_ENV"
+      - name: Compile check (unsigned)
+        if: inputs.mode == 'compile' && github.event_name == 'workflow_dispatch'
+        working-directory: mobile
+        run: |
+          set -o pipefail
+          brew install xcbeautify >/dev/null 2>&1 || true
+          xcodebuild build -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            -derivedDataPath build/dd | xcbeautify --renderer github-actions
+      - name: Write API key (not printed)
+        if: github.event_name == 'push' || inputs.mode == 'release'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/private_keys"
+          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          chmod 600 "$RUNNER_TEMP/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+      - name: Archive (unsigned; signing happens at export via API key)
+        if: github.event_name == 'push' || inputs.mode == 'release'
+        working-directory: mobile
+        run: |
+          set -o pipefail
+          brew install xcbeautify >/dev/null 2>&1 || true
+          xcodebuild archive -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
+            DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            | xcbeautify --renderer github-actions
+      - name: Check archive contents
+        if: github.event_name == 'push' || inputs.mode == 'release'
+        working-directory: mobile
+        run: |
+          APP=$(ls -d build/App.xcarchive/Products/Applications/*.app | head -1); echo "$APP"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :ITSAppUsesNonExemptEncryption" "$APP/Info.plist"
+          test -f "$APP/AppIcon60x60@2x.png" || ls "$APP" | grep -i -E "icon|Assets.car" || echo "::warning::ikon bulunamadı"
+      - name: Export IPA (cloud signing via API key)
+        if: github.event_name == 'push' || inputs.mode == 'release'
+        working-directory: mobile
+        run: |
+          set -o pipefail
+          sed -i '' "s/TEAM_ID_PLACEHOLDER/$TEAM_ID/" ../ci/ExportOptions.plist
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportPath build/ipa \
+            -exportOptionsPlist ../ci/ExportOptions.plist -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            | xcbeautify --renderer github-actions
+          ls build/ipa
+      - name: Upload to TestFlight
+        if: github.event_name == 'push' || inputs.mode == 'release'
+        working-directory: mobile
+        run: |
+          export API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/private_keys"
+          IPA=$(ls build/ipa/*.ipa | head -1)
+          xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+      - name: Remove key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/private_keys"

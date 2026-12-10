@@ -1,0 +1,19 @@
+{
+  "name": "azelun",
+  "version": "1.0.0",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "start": "expo start"
+  },
+  "dependencies": {
+    "expo": "~58.1.2",
+    "expo-constants": "~58.0.14",
+    "expo-status-bar": "~58.0.4",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-webview": "14.0.1",
+    "expo-iap": "^6.7.2",
+    "react-native-nitro-modules": "0.37.2"
+  }
+}

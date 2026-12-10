@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "Azelun",
+    "slug": "azelun",
+    "owner": "cengizhangonul",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#FFF4EE",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "backgroundColor": "#5B2E56",
+      "image": "./assets/splash.png",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "bundleIdentifier": "com.azelun.app",
+      "supportsTablet": false,
+      "appleTeamId": "33N835G66U",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "tr"
+      }
+    },
+    "android": {
+      "package": "com.azelun.app",
+      "backgroundColor": "#FFF4EE",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive.png",
+        "backgroundColor": "#C85A49"
+      },
+      "permissions": []
+    },
+    "extra": {
+      "revenuecat": {
+        "ios": "",
+        "android": ""
+      }
+    },
+    "plugins": [
+      "expo-iap"
+    ]
+  }
+}
