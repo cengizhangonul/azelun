@@ -38,7 +38,8 @@
       }
     },
     "plugins": [
-      "expo-iap"
+      "expo-iap",
+      "expo-notifications"
     ]
   }
 }

@@ -8,6 +8,7 @@ import React, { useRef, useEffect } from 'react';
 import { StyleSheet, Platform, Linking, View, Text, Pressable, AppState } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { WebView } from 'react-native-webview';
+import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import { initConnection, fetchProducts, requestPurchase, finishTransaction, purchaseUpdatedListener, purchaseErrorListener, getAvailablePurchases, getTransactionJwsIOS } from 'expo-iap';
 
@@ -118,6 +119,20 @@ export default function App() {
       // etkin abonelik RevenueCat'e (oturum başına bir kez) bildirilir: başka cihazdan geri yükleme de panelde görünür
       for (const p of iap.current.active || []) { const k = String(p.transactionId || p.id || p.productId); if (!iap.current.sent[k]) { iap.current.sent[k] = 1; toRevenueCat(p, iap.current.uid) } }
       return;
+    }
+    if (m.type === 'notif') {
+      try {
+        let st = await Notifications.getPermissionsAsync();
+        if (!st.granted) st = await Notifications.requestPermissionsAsync();
+        if (!st.granted) return send('notif', { ok: false });
+        await Notifications.cancelAllScheduledNotificationsAsync();
+        const en = m.lang === 'en';
+        await Notifications.scheduleNotificationAsync({
+          content: { title: 'Azelun', body: en ? 'Your horoscope for today is ready.' : 'Bugünkü burç yorumun hazır.' },
+          trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: 9, minute: 0 },
+        });
+        return send('notif', { ok: true });
+      } catch (err) { return send('notif', { ok: false, error: String(err && err.message || err) }) }
     }
     if (m.type === 'manage-subs') {
       const url = Platform.OS === 'ios' ? 'https://apps.apple.com/account/subscriptions' : 'https://play.google.com/store/account/subscriptions?package=com.azelun.app';
