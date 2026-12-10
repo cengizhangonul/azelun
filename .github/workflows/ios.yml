@@ -2,8 +2,6 @@ name: iOS build (Azelun)
 # Ücretsiz GitHub macOS makinesinde derler; EAS bulut derlemesi KULLANMAZ.
 # compile = imzasız derleme denemesi; release = arşiv + imzalı IPA + TestFlight yükleme.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       mode:
@@ -31,7 +29,7 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/package-lock.json
       - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_26.3.app; xcodebuild -version
+        run: sudo xcode-select -s /Applications/Xcode_26.2.app; xcodebuild -version
       - name: Check required assets
         working-directory: mobile
         run: |
@@ -39,6 +37,8 @@ jobs:
       - name: Install JS deps
         working-directory: mobile
         run: npm ci
+      - name: Patch expo-modules-jsi (Xcode 26 Swift 6.2 hatası, expo/expo#52754)
+        run: python3 ci/patch-jsi.py
       - name: Prebuild iOS (Expo)
         working-directory: mobile
         run: |
@@ -49,7 +49,7 @@ jobs:
           echo "WORKSPACE=$WS" >> "$GITHUB_ENV"
           echo "SCHEME=$(basename "$WS" .xcworkspace)" >> "$GITHUB_ENV"
       - name: Compile check (unsigned)
-        if: inputs.mode == 'compile' && github.event_name == 'workflow_dispatch'
+        if: inputs.mode == 'compile'
         working-directory: mobile
         run: |
           set -o pipefail
@@ -58,7 +58,7 @@ jobs:
             -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             -derivedDataPath build/dd | xcbeautify --renderer github-actions
       - name: Write API key (not printed)
-        if: github.event_name == 'push' || inputs.mode == 'release'
+        if: inputs.mode == 'release'
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
@@ -66,7 +66,7 @@ jobs:
           printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/private_keys/AuthKey_${ASC_KEY_ID}.p8"
           chmod 600 "$RUNNER_TEMP/private_keys/AuthKey_${ASC_KEY_ID}.p8"
       - name: Archive (unsigned; signing happens at export via API key)
-        if: github.event_name == 'push' || inputs.mode == 'release'
+        if: inputs.mode == 'release'
         working-directory: mobile
         run: |
           set -o pipefail
@@ -77,7 +77,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             | xcbeautify --renderer github-actions
       - name: Check archive contents
-        if: github.event_name == 'push' || inputs.mode == 'release'
+        if: inputs.mode == 'release'
         working-directory: mobile
         run: |
           APP=$(ls -d build/App.xcarchive/Products/Applications/*.app | head -1); echo "$APP"
@@ -86,7 +86,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Print :ITSAppUsesNonExemptEncryption" "$APP/Info.plist"
           test -f "$APP/AppIcon60x60@2x.png" || ls "$APP" | grep -i -E "icon|Assets.car" || echo "::warning::ikon bulunamadı"
       - name: Export IPA (cloud signing via API key)
-        if: github.event_name == 'push' || inputs.mode == 'release'
+        if: inputs.mode == 'release'
         working-directory: mobile
         run: |
           set -o pipefail
@@ -98,7 +98,7 @@ jobs:
             | xcbeautify --renderer github-actions
           ls build/ipa
       - name: Upload to TestFlight
-        if: github.event_name == 'push' || inputs.mode == 'release'
+        if: inputs.mode == 'release'
         working-directory: mobile
         run: |
           export API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/private_keys"
