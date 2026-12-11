@@ -78,9 +78,19 @@ async function hak(uid: string, donem: string) {
   const r = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(uid)}`, { headers: { Authorization: `Bearer ${sec}` } });
   if (!r.ok) return false;
   const s = (await r.json()).subscriber || {};
-  const now = Date.now(), aktif = (sku: string) => { const x = s.subscriptions?.[sku]; return !!x && (!x.expires_date || Date.parse(x.expires_date) > now) && !x.refunded_at; };
-  if (donem === "yil") return aktif(SKU.yillik) || (s.non_subscriptions?.[SKU.rapor] || []).length > 0;
-  return aktif(SKU.aylik) || aktif(SKU.yillik);
+  const now = Date.now();
+  const gecerli = (x: any) => !!x && (!x.expires_date || Date.parse(x.expires_date) > now) && !x.refunded_at;
+  // iOS ürün kimliği "com.azelun.app.burcplus.aylik"; Google Play abonelikleri temel plan ekiyle
+  // "com.azelun.app.burcplus.aylik:aylik" biçiminde de görünebilir. İki biçim de kabul edilir.
+  const aktif = (sku: string) => Object.entries(s.subscriptions || {}).some(([k, x]) => (k === sku || k.startsWith(sku + ":")) && gecerli(x));
+  const rapor = Object.entries(s.non_subscriptions || {}).some(([k, list]: [string, any]) =>
+    (k === SKU.rapor || k.startsWith(SKU.rapor + ":")) && Array.isArray(list) && list.some((p: any) => !p?.refunded_at && !p?.is_refunded));
+  // Yedek yol: burc_plus hakkı (entitlement) etkinse, onu açan ürün kimliğine bakılır.
+  const e = s.entitlements?.burc_plus;
+  const ep = e && gecerli(e) ? String(e.product_identifier || "") : "";
+  const eUrun = (sku: string) => !!ep && (ep === sku || ep.startsWith(sku + ":"));
+  if (donem === "yil") return aktif(SKU.yillik) || rapor || eUrun(SKU.yillik) || eUrun(SKU.rapor);
+  return aktif(SKU.aylik) || aktif(SKU.yillik) || eUrun(SKU.aylik) || eUrun(SKU.yillik);
 }
 
 Deno.serve(async (req) => {

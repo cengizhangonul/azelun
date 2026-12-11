@@ -29,12 +29,15 @@
         "foregroundImage": "./assets/adaptive.png",
         "backgroundColor": "#FFE6D9"
       },
-      "permissions": []
+      "permissions": [],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "extra": {
       "revenuecat": {
         "ios": "appl_eLHZXWPxKqRFbfUImvsmVMTJHBa",
-        "android": ""
+        "android": "goog_cqmwTkTQdYZgAhVbjDTHqZyHPit"
       }
     },
     "plugins": [

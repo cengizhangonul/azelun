@@ -1,8 +1,6 @@
 name: Android build (Azelun)
 # Ücretsiz GitHub makinesinde test APK'sı derler; indirilebilir "artifact" olarak eklenir.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 concurrency:
   group: android
