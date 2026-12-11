@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "compile = imzasız derleme kontrolü; release = arşivle ve TestFlight'a yükle"
+        description: "compile = imzasız derleme kontrolü; smoke = simülatörde derle, aç, 40 sn çökme kontrolü; release = arşivle ve TestFlight'a yükle"
         type: choice
-        options: [compile, release]
+        options: [compile, smoke, release]
         default: compile
 concurrency:
   group: ios
@@ -48,6 +48,7 @@ jobs:
           WS=$(ls -d ios/*.xcworkspace | head -1); echo "workspace: $WS"
           echo "WORKSPACE=$WS" >> "$GITHUB_ENV"
           echo "SCHEME=$(basename "$WS" .xcworkspace)" >> "$GITHUB_ENV"
+          PL=$(ls ios/*/Info.plist | grep -v Pods | head -1); /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$PL"; echo "CFBundleVersion=$BUILD_NUMBER ($PL)"
       - name: Compile check (unsigned)
         if: inputs.mode == 'compile'
         working-directory: mobile
@@ -57,6 +58,39 @@ jobs:
           xcodebuild build -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release \
             -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             -derivedDataPath build/dd | xcbeautify --renderer github-actions
+      - name: Simulator build (Release, unsigned)
+        if: inputs.mode == 'smoke'
+        working-directory: mobile
+        run: |
+          set -o pipefail
+          brew install xcbeautify >/dev/null 2>&1 || true
+          xcodebuild build -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO -derivedDataPath build/sim | xcbeautify --renderer github-actions
+      - name: Simulator launch smoke test
+        if: inputs.mode == 'smoke'
+        working-directory: mobile
+        run: |
+          APP=$(ls -d build/sim/Build/Products/Release-iphonesimulator/*.app | head -1); echo "app: $APP"
+          BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"); echo "bundle: $BID"
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')];print(c[-1]['udid'])")
+          echo "sim: $UDID"; xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          START=$(date +%s)
+          xcrun simctl launch "$UDID" "$BID"
+          sleep 40
+          mkdir -p smoke; xcrun simctl io "$UDID" screenshot smoke/after40s.png || true
+          RUN=$(xcrun simctl spawn "$UDID" launchctl list | grep "$BID" || true); echo "launchctl: $RUN"
+          CRASH=$(find ~/Library/Logs/DiagnosticReports -newermt "@$START" -name "*.ips" 2>/dev/null | xargs grep -l "$BID" 2>/dev/null || true)
+          if [ -n "$CRASH" ]; then echo "::error::crash log"; head -c 6000 $CRASH; exit 1; fi
+          PID=$(echo "$RUN" | awk '{print $1}'); if [ -z "$PID" ] || [ "$PID" = "-" ]; then echo "::error::uygulama çalışmıyor"; exit 1; fi
+          echo "OK: uygulama 40 sn sonra hâlâ çalışıyor (pid $PID)"
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.mode == 'smoke'
+        with:
+          name: smoke-screenshot
+          path: mobile/smoke/
+          if-no-files-found: ignore
       - name: Write API key (not printed)
         if: inputs.mode == 'release'
         env:
@@ -103,7 +137,8 @@ jobs:
         run: |
           export API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/private_keys"
           IPA=$(ls build/ipa/*.ipa | head -1)
-          xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1 | tee altool.log
+          if grep -q "ERROR:" altool.log; then echo "::error::TestFlight yüklemesi başarısız"; exit 1; fi
       - name: Remove key
         if: always()
         run: rm -rf "$RUNNER_TEMP/private_keys"
