@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Azelun",
+    "name": "Lunava",
     "slug": "azelun",
     "owner": "cengizhangonul",
     "version": "0.1.0",
@@ -9,7 +9,7 @@
     "backgroundColor": "#FFF4EE",
     "icon": "./assets/icon.png",
     "splash": {
-      "backgroundColor": "#5B2E56",
+      "backgroundColor": "#FFF4EE",
       "image": "./assets/splash.png",
       "resizeMode": "contain"
     },
@@ -27,7 +27,7 @@
       "backgroundColor": "#FFF4EE",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive.png",
-        "backgroundColor": "#C85A49"
+        "backgroundColor": "#FFE6D9"
       },
       "permissions": []
     },
