@@ -9,7 +9,7 @@
 
 ## App Store Connect
 - Yeni uygulama: paket `com.azelun.app`, SKU `azelun`, birincil dil Türkçe.
-- Ürünler: otomatik yenilenen abonelik grubu "Burç+": `com.azelun.app.burcplus.aylik` (99,99 TL), `com.azelun.app.burcplus.yillik` (699,99 TL); tek seferlik (non-consumable) `com.azelun.app.rapor2027` (199,99 TL). Abonelikte 3 gün ücretsiz deneme (aşağıya bak).
+- Ürünler: otomatik yenilenen abonelik grubu "Burç+": `com.azelun.app.burcplus.aylik` (99,99 TL), `com.azelun.app.burcplus.yillik` (999,99 TL); tek seferlik (non-consumable) `com.azelun.app.rapor2027` (199,99 TL). Abonelikte 3 gün ücretsiz deneme (aşağıya bak).
 - TestFlight iç test grubu "Ekip": cengizhangonul@gmail.com eklenir.
 
 ## RevenueCat (her uygulamada zorunlu)
