@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Azelun regl takip önizlemesi</title>
+<title>Azelun</title>
 <meta name="claude:search" content="Interactive phone preview of Azelun (working name), a Turkish period and cycle tracking app. Mark period days, log flow and symptoms, see the next period as a date range with a confidence level, browse a cycle calendar, read cycle analysis and short guide articles, try privacy settings, a discreet mode, a single sponsor card, a horoscope screen with an on-device birth chart, and a paid horoscope plan. Warm terracotta, coral, cream and plum colours. Also: regl takvimi, adet takibi, menstrual tracker app prototype, mockup.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +46,6 @@ html.app input,html.app textarea{-webkit-user-select:text;user-select:text}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE6D9"/><stop offset="1" stop-color="#FFC7B3"/></linearGradient><linearGradient id="gN" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8A6B"/><stop offset=".55" stop-color="#C85A49"/><stop offset="1" stop-color="#5B2E56"/></linearGradient></defs></svg>
-
 <style>
 .top{padding-bottom:8px}
 .top h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;max-width:20ch;text-wrap:balance}
@@ -55,12 +54,6 @@ html.app input,html.app textarea{-webkit-user-select:text;user-select:text}
 .stage{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;justify-items:center}
 @media(min-width:980px){.stage{grid-template-columns:414px minmax(0,1fr);justify-items:stretch;align-items:start;gap:56px}}
 </style>
-<header class="band top"><div class="wrap">
-<h1>Azelun: kayıtları telefonunda kalan regl takvimi</h1>
-<p>Telefondaki önizleme çalışıyor: gün işaretle, belirti kaydet, tahminin nasıl değiştiğini gör. Renkler gönderdiğin paletlerden Terracotta Dusk. Kararlar ChatGPT ile beş turda alındı; reklam yerleşimini, geliştirme önerilerini, isim taramasını ve burç modülünü Chrome'daki Çalışma modu araştırdı. Uygulamanın tamamı ücretsiz, yalnızca kişisel burç yorumu (Burç+) ücretli. Azelun şimdilik çalışma adı.</p>
-<span class="tag">Önizleme · örnek verilerle açılır · ödeme alınmaz</span>
-</div></header>
-
 <style>
 .phone{position:relative;width:414px;height:868px;border-radius:60px;border:12px solid #170C16;background:var(--bg);overflow:hidden;box-shadow:0 40px 80px -36px rgba(91,46,86,.55);isolation:isolate}
 .isl{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:122px;height:35px;border-radius:20px;background:#000;z-index:30}
@@ -128,28 +121,6 @@ button.chip[aria-pressed=true]{background:var(--pri);color:var(--prif)}
 .ad .rm{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:8px;font-size:13px;color:var(--mut)}
 .ad .rm button{border:0;background:none;font-weight:800;color:var(--ink);font-size:13px;min-height:36px;padding:0 4px}
 </style>
-<main class="band" style="padding-top:12px"><div class="wrap stage">
-<div class="pcol">
-<div class="phone" id="app" aria-label="Azelun uygulama önizlemesi">
-<div class="isl"></div>
-<div class="sb"><span>9:41</span><span><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><g fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></g></svg><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.4 6.8a6.5 6.5 0 0 1 9.2 0l-1.3 1.3a4.7 4.7 0 0 0-6.6 0zM1.2 4.6a9.6 9.6 0 0 1 13.6 0l-1.3 1.3a7.8 7.8 0 0 0-11 0z" fill="currentColor"/></svg><svg width="27" height="12" viewBox="0 0 27 12" aria-hidden="true"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><rect x="24.5" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".45"/></svg></span></div>
-<div class="scr" id="scr"></div>
-<nav class="tb" aria-label="Uygulama sekmeleri">
-<button data-a="tab" data-t="bugun"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.6 4.3 6 7.7 6 10.9a6 6 0 0 1-12 0C6 11.2 8.4 7.8 12 3.5z"/></svg>Bugün</button>
-<button data-a="tab" data-t="takvim"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Takvim</button>
-<button data-a="log" aria-label="Bugünü kaydet"><span class="plus"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
-<button data-a="tab" data-t="burc"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.3 5.2 5.6.6-4.2 3.8 1.2 5.6L12 15.6l-4.9 2.8 1.2-5.6-4.2-3.8 5.6-.6z"/></svg>Burç</button>
-<button data-a="tab" data-t="duygu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8.7 13.8q3.3 2.8 6.6 0"/><path d="M9.2 9.7v.5M14.8 9.7v.5"/></svg>Duygularım</button>
-</nav>
-<div class="home"></div>
-<div class="bd" id="bd" data-a="close"></div>
-<div class="sh" id="sh" role="dialog" aria-modal="true"></div>
-<div class="ovx" id="ovl"></div>
-<div class="toast" id="tst" role="status" aria-live="polite"></div>
-</div>
-<div class="scn" id="scn"><span>Önizlemede durumu değiştir</span><div><button data-sc="23" data-t="Regl öncesi: 6 gün kaldı." aria-pressed="true">Regl öncesi</button><button data-sc="28" data-t="Tahmin aralığı: uygulama reglin başlayıp başlamadığını soruyor." aria-pressed="false">Tahmin aralığı</button><button data-sc="1" data-t="Reglin 2. günü." aria-pressed="false">Regl 2. gün</button><button data-sc="35" data-t="Regl 6 gün gecikti." aria-pressed="false">Gecikme</button></div></div>
-</div>
-
 <style>
 .mh{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}
 .mh h3{font-size:21px;font-weight:800}
@@ -407,7 +378,6 @@ input[type=date],input[type=time]{display:block;width:100%;max-width:100%;min-wi
 .rew b{font-size:64px;font-weight:800;line-height:1}
 @media(max-width:600px){.ovx{padding-top:28px}.toast{bottom:86px}}
 </style>
-
 <style>
 .side{display:grid;gap:30px;align-content:start;width:100%;max-width:720px}
 .sec h2{font-size:clamp(24px,2.6vw,30px);font-weight:800;margin-bottom:12px}
@@ -423,69 +393,6 @@ input[type=date],input[type=time]{display:block;width:100%;max-width:100%;min-wi
 .msg.c{background:var(--soft);justify-self:end}
 .msg small{display:block;font-weight:800;font-size:12px;color:var(--mut);margin-bottom:2px}
 </style>
-<aside class="side">
-<section class="sec">
-<h2>Renk: Terracotta Dusk</h2>
-<div class="pal">
-<div style="background:#FFE6D9;color:#5B2E56">#FFE6D9<br>Zemin</div>
-<div style="background:#FF8A6B;color:#3A1736">#FF8A6B<br>Regl günleri</div>
-<div style="background:#C85A49;color:#FFF4EE">#C85A49<br>Vurgu</div>
-<div style="background:#5B2E56;color:#FFE6D9">#5B2E56<br>Yazı, doğurgan dönem</div>
-</div>
-<p>Gönderdiğin 10 paletten bu uygulamaya en uygunu bu. Regl günleri mercan, doğurgan dönem erik moru oluyor; iki ayrı renk ailesi olduğu için küçük takvim hücrelerinde karışmıyor. Erik moru krem zeminde yaklaşık 8,9:1 kontrastla rahat okunan bir yazı rengi. Yedek seçenek Sunset Drift; Coral Velvet'te regl ile doğurgan dönem aynı sıcak tonda kalıyor. <a href="https://x.com/stopslopai/status/2130785323428860253">Paletlerin kaynağı</a></p>
-</section>
-<section class="sec">
-<h2>Bu turda netleşenler</h2>
-<div class="dec">
-<div><b>Konum</b><span>Hesap yok, kayıtlar telefonda. Tahmin tek gün değil; tarih aralığı, dayanağı ve güven seviyesiyle.</span></div>
-<div><b>Öncelik</b><span>Lansmanda üç şey: 30 saniyede ilk kayıt, anlaşılır tahmin, telefon değişiminde kayıp yok.</span></div>
-<div><b>Reklam</b><span>Ücretsiz sürümde yalnızca Bugün → Keşfet sayfasında tek sponsor kartı. Bugün, Takvim, Analiz, sağlık yazıları, Duygularım ve Burç reklamsız; regl günlerinde, Gizli modda, 18 yaş altında ve Burç+ abonelerinde kart da yok.</span></div>
-<div><b>Fark</b><span>Türkiye'ye özgü: Ramazan modu, muayene özeti ve MHRS rehberi, ilk adet rehberi, sınav ve düğün için plan kontrolü.</span></div>
-<div><b>Ücretsiz</b><span>Takip, tahmin, Gizli mod, muayene özeti, ayrıntılı doktor raporu, şifreli taşıma ve genel burç yorumları. Sunucuda yedek yok, her şey telefonda.</span></div>
-<div><b>Burç+</b><span>Yalnızca kişisel burç yorumu ücretli: aylık 99,99 TL, yıllık 999,99 TL (2027 yorumu dahil), 2027 raporu tek ödeme 199,99 TL. 3 gün ücretsiz deneme; bir günlük kişisel yorum da ücretsiz.</span></div>
-<div><b>Burç</b><span>Yorumlar duygu ve günlük hayat üzerine: başlık, beş ölçek (ruh hâli, enerji, aşk, iş ve okul, para), bölümler ve tek öneri. Gezegen ve burç adları yalnızca küçük “Gökyüzü” etiketlerinde. Harita telefonda hesaplanır; OpenAI'ye izinle yalnızca burç yerleşimleri gider.</span></div>
-<div><b>Duygularım</b><span>Rehber sekmesinin yerine. Tek dokunuşla ruh hâli (Güçlü, İyi, Yorgun, Hassas, Kötü), isteğe bağlı kısa not, aylık duygu takvimi ve döngüyle ilişkisi. Telefonda kalır, yapay zekâya gitmez, reklamsız.</span></div>
-<div><b>Gebelik</b><span>Tarihli mini takvimde doğurgan pencere (şansın en yüksek olduğu dönem), tahmin payı ve pencere dışı. Günlük yüzde ya da düşük etiketi yok; “Azelun güvenli gün belirleyemez”.</span></div>
-<div><b>Burç+ birleşik yorum</b><span>Kişisel yorum haritayı (doğum tarihi, saat ve kesinliği, yer), ilişki ve hayat durumunu, ilgi alanlarını ve telefonun hazırladığı hafta özetini birleştirir. Döngü ve beden özeti ayrı açık rızayla, tıbbi kelime olmadan gider. Ücretsizde 12 burç için günlük genel yorum. Abone başına aylık yapay zekâ maliyeti ≈ 20–23 TL.</span></div>
-<div><b>Şarkı ve film</b><span>Günlük burç yorumunun altında “Bugün bu şarkı seni anlatıyor”. Duygularım'da cuma ve cumartesi akşamı için birer film: geçen haftanın ruh hâli kayıtları, bugünkü kayıt ve burç yorumunun ölçekleri birlikte değerlendirilir. Seçim telefonda; hiçbir veri gönderilmez.</span></div>
-<div><b>Sağlık metni</b><span>Tüm sağlık bilgileri ChatGPT ile tıbbi kaynaklara göre denetlendi. 11 kaynaklı yazı Analiz → Sağlık bilgileri'nde; ilgili kartlardan doğrudan bağlantı var.</span></div>
-<div><b>Modlar</b><span>İlk sürümde yalnızca hap hatırlatması; sıradaki perimenopoz. PCOS için ayrı mod yok, düzensiz döngü desteği herkese açık.</span></div>
-<div><b>İsim</b><span>Nar ve Mercan çakışıyor. Temiz çıkan üç aday: Azelun, Dorunev, Elovun. Ad: Azelun (11 Aralık kesinleşti, mağazada yalnızca “Azelun”); logo: evre halkası; son karar senin.</span></div>
-</div>
-</section>
-<section class="sec">
-<h2>ChatGPT ile ortak oturum</h2>
-<div class="chat">
-<div class="msg"><small>ChatGPT</small>Coral Velvet, isim Luniva, gizlilik öncelikli konum. Ömür boyu 999,99 TL.</div>
-<div class="msg c"><small>Claude</small>Coral Velvet'te doğurgan dönem ile regl aynı sıcak tonda, karışır; koyu yazı rengi de yok. Luniva adında aynı konseptte bir Türk uygulaması zaten yayında.</div>
-<div class="msg"><small>ChatGPT</small>Katılıyorum, Terracotta Dusk. Doğurgan dönemi koyu dolgu yerine açık erik zeminle göster. Standart sapma yerine ağırlıklı MAD ve geçmiş tahmin hatasını kullanın; 45 günü aşan döngüde kayıt unutuldu mu diye sorun.</div>
-<div class="msg c"><small>Claude</small>Hepsi önizlemede çalışıyor. Önerdiği Meya'yı da eledim, 10 milyon kullanıcılı Maya ile karışır. Yeni karar: ücretsiz sürümde reklam olacak ama rahatsız etmeyecek.</div>
-<div class="msg"><small>ChatGPT · Çalışma modu</small>Tek, sabit bir sponsor kartıyla başlayın, yalnızca okuma ekranında. AdMob ile regl günlerinde reklam isteği atmamak bile isteğin zamanını döngüye bağlar. Ana ekran, takvim, kayıt reklamsız; ilk sürümde ödüllü video yok. Nar adıyla gebelik ve döngü uygulamaları var.</div>
-<div class="msg c"><small>Claude</small>Önizlemeyi buna göre değiştirdim: reklam yalnızca Rehber'de, kapatılabilir tek kart. Ödüllü videoyu çıkardım.</div>
-<div class="msg c"><small>Claude</small>Önizlemeyi kullanıcı gözüyle eleştirmesini; gizliliği bozmadan elde tutmayı artıracak geliştirmeleri, modları, mağaza metnini ve riskleri sordum.</div>
-<div class="msg"><small>ChatGPT · Çalışma modu</small>İlk 30 saniyede beş ekran fazla; tarih aralığı ve tek ana işlem yeter. Lansman önceliği hızlı kayıt, dayanağı yazan tahmin ve ücretsiz şifreli taşıma. İlk sürüme mod olarak yalnızca hap. Mercan'ın 42. sınıfta yazılımı kapsayan bir tescili var.</div>
-<div class="msg c"><small>Claude</small>Sekiz önerinin yedisi önizlemede çalışıyor; nötr bildirimler gerçek uygulamayla gelecek. Ondan uydurma, en fazla 7 harfli, tescili kolay 12 isim istedim.</div>
-<div class="msg"><small>ChatGPT · Çalışma modu</small>12 adı App Store, Google Play ve TÜRKPATENT 09/42/44'te taradım. İlk tercihim Azelun; Dorunev ve Elovun yedekte.</div>
-<div class="msg c"><small>Claude</small>Kendi aramamda da Azelun adında uygulama ya da marka çıkmadı. Önizlemede çalışma adı Azelun; son karar senin.</div>
-<div class="msg c"><small>Claude</small>Yeni kararları götürdüm: her şey ücretsiz, yalnızca burç paralı; burç yorumu ChatGPT API ile, belirtiler ve rahatsızlıklarla ilişkili; isim ve isteğe bağlı doğum bilgisi; gebelik, iştah ve ödem günleri.</div>
-<div class="msg"><small>ChatGPT · Çalışma modu</small>Sağlık verisi telefonda kalsın: döngü günü, evre, belirti ya da tanı OpenAI'ye gitmesin. Kişisel yorum için izinle yalnızca burç yerleşimleri ve gökyüzü olayları gönderilsin. Günlük “düşük” etiketi yanlış güven verebilir. Fiyat: 99,99 TL/ay, 999,99 TL/yıl, rapor 199,99 TL, deneme yok.</div>
-<div class="msg c"><small>Claude</small>Kullanıcı en yüksek ve en düşük günleri karşılaştırmak istiyor: “Daha düşük” dedik, yeşil yok, 3 döngüden az veride yalnızca pencere. Belirti bağlantısını telefonda hazırlanan “Döngünle birlikte” notuyla kurduk; gezegen nedenselliği yok.</div>
-<div class="msg"><small>ChatGPT · Çalışma modu</small>Genel aylık ve yıllık Akrep yorumlarını ve regl öncesi evre için altı temalık döngü notlarını yazdım.</div>
-<div class="msg c"><small>Claude</small>Kullanıcı şeritte tarihlerin okunmadığını ve tüm sağlık bilgilerinin tıbbi kaynaklarla doğrulanmasını istedi. Uygulamadaki 21 ifadeyi gönderdim.</div>
-<div class="msg"><small>ChatGPT · Çalışma modu</small>Günlük gebelik şansı yerine tahmini doğurganlık penceresi gösterin. %24 doğal aile planlamasının geneli için; takvime atfetmeyin. Yumurtlama sabit 14 gün değil, çoğu kişide 10–16 gün önce. İştah ve şişkinlikte herkese sabit gün vermeyin. Yoğun kanama ve olası dış gebelik için aynı gün ve 112 metinleri ekleyin.</div>
-<div class="msg c"><small>Claude</small>Hepsini uyguladım. Şerit tarihli mini takvim oldu; kullanıcının istediği karşılaştırma pencere ve pencere dışı olarak duruyor. Kaynaklar yazılarda ve bilgi ekranlarında.</div>
-<div class="msg c"><small>Claude</small>Kullanıcı burç yorumlarının daha duygusal olmasını, harita bilgilerinin küçük etiketlere inmesini ve Rehber sekmesinin yerine başka bir şey istedi.</div>
-<div class="msg"><small>ChatGPT · Çalışma modu</small>Altı yorumu başlık, beş ölçek, bölümler ve tek öneriyle yeniden yazdım; gökyüzü en fazla üç küçük etikette. Rehber yerine beş fikir var, önerim Duygularım. Sağlık yazıları Analiz'e, sponsor kartı Bugün → Keşfet'e.</div>
-<div class="msg c"><small>Claude</small>Hepsini uyguladım. Kilitli kişisel kartta artık örnek metin yok; yorum izin verilip açılınca hazırlanıyor. Keşfet'e günün sorusu ve telefonda hesaplanan Ay takvimi geldi.</div>
-<div class="msg c"><small>Claude</small>Kullanıcı günlük yorumun altına “Bugün bu şarkı seni anlatıyor” diye bir şarkı, ruh hâline göre de cuma ve cumartesi akşamı için film önerisi istedi.</div>
-<div class="msg"><small>ChatGPT · Çalışma modu</small>Şarkıları Spotify kaydı ve sözlerinden doğruladım: genel yoruma Pinhani'den “Beni Sen İnandır”, kişisel yoruma “Dünyadan Uzak”. Yapay zekâ şarkı adı yazmasın, yalnızca ton etiketi üretsin; telefon doğrulanmış katalogdan eşlesin. Filmde o günün kaydı esas; yoksa son üç günde en az iki kez seçilen ruh hâli, o da yoksa genel seçki.</div>
-<div class="msg c"><small>Claude</small>İlk film listesi fazla çocuk filmiydi; 18–40 yaş kadınlara göre yeniledik. Afiş ve kapak yerine Azelun'un kendi kartları var, bağlantılar yalnızca dokununca açılıyor.</div>
-<div class="msg c"><small>Claude</small>Kullanıcı film önerisinin geçen haftaya, duygu durumuna ve burç yorumuna göre olmasını istedi. Telefonda puanlıyoruz: haftanın kayıtları, bugünkü kayıt ve yorumun ruh hâli, enerji ve aşk ölçekleri. Kartta nedenini sade bir cümleyle yazıyoruz.</div>
-</div>
-</section>
-</aside>
-</div></main>
-
 <style>
 .notes h2{font-size:clamp(24px,2.6vw,30px);font-weight:800;margin:0 0 12px}
 .notes section{margin-bottom:40px}
@@ -513,212 +420,7 @@ ul.cl li::before{content:"";position:absolute;left:2px;top:.5em;width:10px;heigh
 .sm{font-size:13px;color:var(--mut);margin-top:8px}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;border:0;padding:3px 0;font-weight:400}.stack td::before{content:attr(data-l);font-weight:800;color:var(--mut)}.stack td:first-child{font-weight:800;font-size:15px;display:block}.stack td:first-child::before{content:none}.prc{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band notes"><div class="wrap">
-
-<section>
-<h2>ChatGPT ile geliştirme turu</h2>
-<p style="margin:0 0 12px">ChatGPT önizlemeyi kullanıcı gözüyle inceledi: ilk 30 saniyede beş ekran fazla geliyordu, ilk ayda uzun belirti listesi yoruyordu, altıncı ayda telefon değişince kayıtların taşınıp taşınmayacağı belirsizdi. Önerdiği sekiz geliştirmeden yedisi önizlemede çalışıyor.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Öncelik</th><th>Geliştirme</th><th>Durum</th></tr></thead><tbody>
-<tr><td>Lansmandan önce</td><td>Açılış iki adım; “Hatırlamıyorum” ile doğrudan ana ekrana. Yaş grubu yalnızca Keşfet'te soruluyor, cevaplanana kadar sponsor kartı kapalı.</td><td>Önizlemede</td></tr>
-<tr><td>Lansmandan önce</td><td>Tek dokunuşla kayıt: “Reglin başladı mı?” kartı, “Dün başladı”, sık kullanılan belirtiler, geri al, takvimden geçmiş güne kayıt.</td><td>Önizlemede</td></tr>
-<tr><td>Lansmandan önce</td><td>Tahminin dayanağı: ana ekranda önce tarih aralığı, altında kaç döngüye dayandığı ve güven seviyesi.</td><td>Önizlemede</td></tr>
-<tr><td>Lansmandan önce</td><td>Telefon değişiminde parolalı, şifreli dosya ve geri yükleme ücretsiz.</td><td>Önizlemede</td></tr>
-<tr><td>İlk güncelleme</td><td>Yerel, nötr ve isteğe bağlı bildirimler; tarih düzeltilince eski bildirim iptal edilir.</td><td>Gerçek uygulamada</td></tr>
-<tr><td>İlk güncelleme</td><td>Döngü bitince tek kişisel gözlem, örneğin hangi belirtinin ilk günlerde tekrarladığı.</td><td>Önizlemede</td></tr>
-<tr><td>İlk güncelleme</td><td>Ücretsiz tek sayfalık muayene özeti; ayrıntılı doktor raporu da artık ücretsiz.</td><td>Önizlemede</td></tr>
-<tr><td>İlk güncelleme</td><td>“Arkadaşına öner” yalnızca mağaza bağlantısını paylaşır.</td><td>Önizlemede</td></tr>
-<tr><td>Türkiye</td><td>Sağlık bilgileri'nde MHRS, aile hekimi ve ALO 182; ilk adet rehberi; sınav, bayram ve düğün için plan kontrolü.</td><td>Önizlemede</td></tr>
-</tbody></table></div>
-<p class="sm">ChatGPT ilk dördünü lansmandan önce, diğerlerini ilk güncellemede önerdi; önizlemede hazır oldukları için hepsini ilk sürüme koyuyorum. Başarı ölçüsü: 30 saniyede ilk kayıt ve ikinci döngüde yeniden kayıt. Bunlar kapalı testte gönüllü geri bildirimle ölçülür; sağlık kayıtları analiz servisine gönderilmez.</p>
-</section>
-
-<section>
-<h2>Burç yorumu nasıl çalışıyor</h2>
-<p style="margin:0 0 12px">Kullanıcı burç yorumunun döngüsü, belirtileri ve rahatsızlıklarıyla ilişkili olmasını istedi; ChatGPT sağlık verisinin OpenAI'ye gitmemesini önerdi. İkisini şöyle birleştirdik: yorum burç haritasından, döngü notu telefondaki kayıtlardan hazırlanıyor ve aynı ekranda yan yana duruyor.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Katman</th><th>Nerede</th><th>Ne yapıyor</th></tr></thead><tbody>
-<tr><td>Harita ve gökyüzü</td><td>Telefonda</td><td>Doğum tarihi, saati ve şehrinden güneş, ay ve yükselen burç; bugünkü Ay burcu ve evresi. Saat yoksa yükselen gösterilmez, ay burcu belirsizse soru işaretiyle.</td></tr>
-<tr><td>Genel yorum</td><td>Sunucuda, günde bir kez</td><td>12 burç için günlük; ayda bir aylık, yılda bir yıllık. Herkese aynı, ücretsiz, kişisel veri gerektirmez.</td></tr>
-<tr><td>Kişisel yorum (Burç+)</td><td>Sunucu fonksiyonu → OpenAI</td><td>İzin ve 18+ onayından sonra yalnızca burç yerleşimleri, dönem ve doğrulanmış gökyüzü olayları gider. Metin telefonda şifreli saklanır, gün içinde aynı kalır; ad telefonda eklenir.</td></tr>
-<tr><td>Yorumun biçimi</td><td>Uygulamada</td><td>Duygu odaklı başlık (en fazla 8 kelime); ruh hâli, enerji, aşk, iş ve okul, para için 1–5 puan ve tek kelime; günlükte üç bölüm, aylıkta 3–4 tarih aralığı, yıllıkta dört mevsim; tek cümle öneri. Gezegenler yalnızca en fazla üç küçük “Gökyüzü” etiketinde.</td></tr>
-<tr><td>Kilitli kart</td><td>Telefonda</td><td>Kişisel metin göstermez; yalnızca ölçeklerin ve bölümlerin adları. Yorum, izin verilip açılınca hazırlanır.</td></tr>
-<tr><td>Döngünle birlikte</td><td>Telefonda</td><td>Evre, gün, belirtiler ve rahatsızlıklar telefonda eşleşir; herkese aynı gelen, tıbbi olmayan kendine iyi bakma cümleleri seçilir. Ücretsiz.</td></tr>
-</tbody></table></div>
-<p class="sm" style="font-size:15px;color:var(--ink)"><b>Yapay zekâ talimatı (ChatGPT, bu tur):</b> Azelun için sıcak, samimi sen diliyle Türkçe astroloji yorumu yaz. Duygudaki değişimi ve gündelik hayattan somut anları anlat. Aşk, arkadaşlık, iş veya okul ve paraya yer ver. ‘Olabilir’ dilini kullan. Kişisel yorumda {ad} yer tutucusunu bir kez kullan ve duygusal ayrıntıyı artır. Başlık en fazla 8 kelime olsun. Beş ölçeğin her birine yorumun tonunu yansıtan 1–5 puan ve tek kelimelik etiket ver. Günlükte üç bölüm, aylıkta 3–4 tarih aralığı, yıllıkta dört mevsim yaz. Bir cümle öneri ekle. Astrolojik girdileri yalnızca kucuk_bilgi alanında, en fazla üç doğrulanmış etiketle göster. Sağlık iddiası, tanı, ilaç, gebelik, doğum kontrolü, yatırım tavsiyesi, korku dili veya kesin kehanet üretme. Yalnızca geçerli JSON döndür.</p>
-<p class="sm" style="font-size:15px;color:var(--ink)"><b>Şarkı kuralı (ChatGPT):</b> Yalnızca günlük yorumun tonundan bir sarki_tonu etiketi üret; telefon bu etiketi Spotify bağlantısı ve sözleri doğrulanmış, 13 yaşa uygun, ölüm, intihar, şiddet ya da bağımlılık içermeyen katalogdan tek şarkıyla eşlesin. Söz alıntısı gösterilmez.</p>
-<p class="sm">Ad yapay zekâya gitmez: {ad} yer tutucusu telefonda doldurulur. Ölçek puanları yorumun havasını anlatır, 1 daha zorlayıcı, 5 daha rahat; tahmin ya da ölçüm değildir.</p>
-<p class="sm">Model: günlük yorum için küçük model, aylık ve yıllık için GPT-6.2 Sol; Türkçe akıcılık ve tekrar açısından GPT-6 Luna ile karşılaştırılacak. Önizlemedeki örnek metinleri ChatGPT, 10 Aralık 2026 gökyüzüne (Ay Oğlak'ta, Venüs Akrep'te) bakarak yazdı; örnek kullanıcı Akrep güneşi, Balık ayı ve Terazi yükseleni olan Elif.</p>
-</section>
-
-<section>
-<h2>Rehber sekmesinin yerine: beş fikir</h2>
-<p style="margin:0 0 12px">Kullanıcı Rehber sekmesini beğenmedi. ChatGPT beş fikir çıkardı ve Duygularım'ı önerdi: regl dışında da uygulamayı açmak için bir neden veriyor, ücretsiz kalıyor ve verisi telefondan çıkmıyor. Önizlemede sekmenin yerinde Duygularım var; iki fikir de Keşfet sayfasında küçük kartlar olarak duruyor.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Fikir</th><th>Artısı</th><th>Eksisi</th><th>Gizlilik</th><th>Durum</th></tr></thead><tbody>
-<tr><td>Duygularım</td><td>Ruh hâli günlüğü ve duygu takvimi, regl dışında da dönmek için neden verir</td><td>Kayıt akışı uzarsa kullanım seyrekleşir; bu yüzden tek dokunuş</td><td>Duygu ve notlar şifreli biçimde telefonda</td><td>Önizlemede, sekmede</td></tr>
-<tr><td>Günün Kartı</td><td>Tek kart, kısa bir düşünme sorusu</td><td>Metinler benzerse yenilik hissi kaybolur</td><td>Sağlık kaydı kullanmaz</td><td>Keşfet'te, günün sorusu olarak</td></tr>
-<tr><td>Ay Takvimi ve Niyetler</td><td>Yeniay ve dolunay düzenli, düşük baskılı ziyaret nedeni</td><td>Astrolojiyle ilgilenmeyene değeri az</td><td>Takvim herkes için aynı; niyetler telefonda</td><td>Keşfet'te takvim; niyetler sonra</td></tr>
-<tr><td>Burç Uyumu</td><td>Aşk ve arkadaşlık için bakılır, paylaşması kolay</td><td>İlişkiyi puana indirgeyen dil güveni zedeler</td><td>İkinci kişi için yalnızca elle seçilen burç</td><td>Sonraki sürüm</td></tr>
-<tr><td>Haftana Bak</td><td>Kendi notlarından haftanın özeti</td><td>Seyrek kayıtla özet tekrara düşer</td><td>Özet telefonda hazırlanır</td><td>Sonraki sürüm</td></tr>
-</tbody></table></div>
-<p class="sm">Sağlık yazıları Analiz → Sağlık bilgileri'ne taşındı ve belirti, tahmin ve gecikme kartlarından bağlantı alıyor. Sponsor kartı Bugün → Keşfet'te, ikinci içerikten sonra; Duygularım ve sağlık yazıları reklamsız. Duygularım'da “Döngün ve duyguların” kartı yalnızca kişinin kendi kayıtlarını özetler, tanı koymaz; iki döngüden az kayıtta görünmez.</p>
-</section>
-
-<section>
-<h2>Şarkı ve film önerisi</h2>
-<p style="margin:0 0 12px">Kullanıcı günlük burç yorumunun altında bir şarkı, ruh hâline göre de hafta sonu akşamları için film istedi. İkisi de ücretsiz; şarkı yorumla, film ruh hâli kaydıyla bağlı.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Özellik</th><th>Nerede</th><th>Nasıl seçilir</th><th>Gizlilik</th></tr></thead><tbody>
-<tr><td>Bugün bu şarkı seni anlatıyor</td><td>Burç → Günlük, yorumun hemen altında</td><td>Genel yorumda herkese aynı şarkı. Kişisel yorumda yapay zekâ yalnızca bir şarkı tonu etiketi üretir; telefon onu doğrulanmış katalogdan bir şarkıyla eşler.</td><td>Ruh hâli ve sağlık kaydı kullanılmaz. Spotify yalnızca dokununca açılır; Azelun ne dinlendiğini görmez.</td></tr>
-<tr><td>Hafta sonu için film</td><td>Duygularım, ruh hâli kartının altında</td><td>Son 7 günün ruh hâli kayıtları (bugünkü kayıt iki kat sayılır) ve burç yorumunun ruh hâli ile enerji ölçeği birlikte puanlanır. Aşk ölçeği yüksekse romantik film, enerji düşükse kısa film öne çıkar. Hiç veri yoksa herkes için genel seçki. Kartta “Neden bu filmler?” özeti görünür.</td><td>Eşleştirme telefonda. Ruh hâli OpenAI'ye, yayıncıya ya da reklam sistemine gitmez.</td></tr>
-<tr><td>Katalog</td><td>Sunucudan herkese aynı iner</td><td>Her ruh hâli için iki cuma, iki cumartesi filmi; en fazla 13+. Hassas ve Kötü'de kayıp, ölüm, hastalık, şiddet ve istismar temalı film yok.</td><td>Yaş etiketi ve platform 10 Aralık 2026'da kontrol edildi; değişebilir.</td></tr>
-</tbody></table></div>
-<p class="sm">Afiş ve albüm kapağı hak sahibinin izni olmadan kullanılmaz; ilk sürümde Azelun'un kendi renkli kartları ve düz metin künyeler var. Platform adı “Türkiye” ve kontrol tarihiyle yazılır; Apple TV'de kiralanan film Apple TV+ aboneliği gibi gösterilmez. Şarkı sözü gösterilmez, bağlantılara takip parametresi eklenmez.</p>
-</section>
-
-<section>
-<h2>Tıbbi dayanaklar</h2>
-<p style="margin:0 0 12px">Kullanıcının isteğiyle uygulamadaki 21 sağlık ifadesini ChatGPT Çalışma modunda tıbbi kaynaklarla ve araştırmalarla denetledi. Düzeltilmesi gerekenler uygulamaya işlendi; Sağlık bilgileri yazılarının altında kaynak bağlantıları var.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Konu</th><th>Uygulamada artık</th><th>Değişiklik</th><th>Kaynak</th></tr></thead><tbody>
-<tr><td>Gebelik şansı</td><td>Tahmini doğurgan pencere (yumurtlamadan önceki 5 gün ve yumurtlama günü), tahmin payı ve pencere dışı</td><td>Günlük yüksek/orta/düşük kaldırıldı; araştırmalar takvim günlerine kişisel olasılık atamayı desteklemiyor</td><td><a href="https://doi.org/10.1056/NEJM199512073332301">Wilcox 1995</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/10402400/">Dunson 1999</a>, <a href="https://www.bmj.com/content/321/7271/1259">Wilcox 2000</a></td></tr>
-<tr><td>Yumurtlama günü</td><td>Çoğu kişide sonraki reglden 10–16 gün önce; tarihler tahmin</td><td>“Sabit 14 gün” ifadesi düzeltildi</td><td><a href="https://www.nhs.uk/conditions/periods/fertility-in-the-menstrual-cycle/">NHS</a>, <a href="https://www.nature.com/articles/s41746-019-0152-7">Bull 2019</a></td></tr>
-<tr><td>Takvimle korunma</td><td>“Azelun güvenli gün belirleyemez.”</td><td>%24 oranı kaldırıldı: NHS'te doğal aile planlamasının geneli için</td><td><a href="https://www.nhs.uk/contraception/methods-of-contraception/natural-family-planning/">NHS</a>, <a href="https://fphandbook.org/how-effective-2">WHO/JHU</a></td></tr>
-<tr><td>Şişkinlik ve ödem</td><td>Tarih yalnızca kişinin 3 döngülük kaydından; yoksa genel bilgi. Bacakta ani şişlik ve nefes darlığı için aynı gün ve 112</td><td>Herkese sabit “reglden 3 gün önce” aralığı kaldırıldı</td><td><a href="https://doi.org/10.1155/2011/138451">White 2011</a>, <a href="https://www.nhs.uk/symptoms/bloating/">NHS</a></td></tr>
-<tr><td>İştah</td><td>“Regl öncesinde iştahın değişebilir”; tarih yalnızca kişinin kaydından</td><td>“Son hafta” sabiti kaldırıldı; kalori ve irade dili yok</td><td><a href="https://academic.oup.com/nutritionreviews/article/83/3/e866/7713894">Derleme 2025</a>, <a href="https://www.nhs.uk/conditions/pre-menstrual-syndrome/">NHS</a></td></tr>
-<tr><td>Gecikme ve test</td><td>Gecikmenin ilk gününden test; negatifse birkaç gün sonra tekrar</td><td>Dış gebelik için aynı gün başvuru eklendi</td><td><a href="https://www.nhs.uk/pregnancy/trying-for-a-baby/doing-a-pregnancy-test/">NHS</a></td></tr>
-<tr><td>Doktora ne zaman</td><td>Randevu, aynı gün ve 112 ayrı</td><td>Yoğun kanama ve ilişki sonrası kanama eklendi</td><td><a href="https://www.nhs.uk/conditions/heavy-periods/">NHS</a>, <a href="https://www.mayoclinic.org/diseases-conditions/menorrhagia/symptoms-causes/syc-20352829">Mayo Clinic</a></td></tr>
-<tr><td>Evre metinleri</td><td>“Bol su iç” ve “foliküler evrede enerji artar” kaldırıldı</td><td>Kanıtı zayıf genellemeler yerine kişinin kendi kaydı</td><td><a href="https://doi.org/10.1007/s40279-020-01319-3">McNulty 2020</a></td></tr>
-<tr><td>Migren</td><td>Reglden 2 gün önce ile 3. gün arası tekrarlıyorsa kaydet, doktorla paylaş</td><td>Tanı üretilmiyor</td><td><a href="https://ichd-3.org/appendix/a1-migraine/a1-1-migraine-without-aura/a1-1-2-menstrually-related-migraine-without-aura/">ICHD-3</a>, <a href="https://www.nice.org.uk/guidance/cg150/chapter/recommendations">NICE</a></td></tr>
-<tr><td>Hormonal yöntem</td><td>Hap hatırlatıcısı açılınca doğurganlık tahmini kapanıyor</td><td>Hap arası kanama doğal döngü başlangıcı sayılmayacak (uygulamada)</td><td><a href="https://www.nhs.uk/contraception/methods-of-contraception/combined-pill/how-to-take-it/">NHS</a></td></tr>
-</tbody></table></div>
-<p class="sm">Yeni sağlık yazıları: Şişkinlik ve su tutma, İştah ve regl, Migren ve regl, Acil korunma ve dış gebelik. Döngü uzunluğu (21–35 gün), ilk regl ve PMS metinleri doğru bulundu.</p>
-</section>
-
-<section>
-<h2>Reklamlar nereye, nereye asla</h2>
-<div class="scroll"><table class="stack"><thead><tr><th>Ekran</th><th>Reklam</th><th>Neden</th></tr></thead><tbody>
-<tr><td>Bugün → Keşfet</td><td>Günün sorusu ve Ay takviminden sonra tek sponsor kartı; “Reklam” etiketli, kapatılabilir, bildirilebilir</td><td>Kullanıcının kendi açtığı genel içerik sayfası; sağlık kayıtlarından ve yazılardan ayrı. Kapatılan kart o gün geri gelmez.</td></tr>
-<tr><td>Duygularım, sağlık yazıları, Burç</td><td>Yok</td><td>Duygu ve sağlık içeriğinin yanında reklam kişiye özel sanılır; Burç ekranında zaten Burç+ satılıyor.</td></tr>
-<tr><td>Bugün, Takvim, gün ayrıntısı</td><td>Yok</td><td>En sık açılan ve en kişisel ekranlar; reklam burada hem rahatsız eder hem güveni bozar.</td></tr>
-<tr><td>Kayıt, tahmin, doğurgan dönem, Analiz</td><td>Yok</td><td>Reklam sağlık bilgisinin yanında durursa kişiye özel sanılır.</td></tr>
-<tr><td>Açılış, kurulum, Face ID, ödeme, gizlilik</td><td>Yok</td><td>İlk izlenim ve güven ekranları.</td></tr>
-<tr><td>Bildirim ve widget</td><td>Yok</td><td>Apple bildirim ve widget'ta reklama izin vermiyor.</td></tr>
-</tbody></table></div>
-<ul class="cl" style="margin-top:16px">
-<li><b>Ne zaman hiç yok:</b> regl günlerinde, Gizli modda, 18 yaş altında ve yaşını belirtmeyenlerde, Burç+ abonelerinde, “kayıt unuttun mu?” akışında. İlk oturum da reklamsız.</li>
-<li><b>Sıklık:</b> 24 saatte en fazla 1, 7 günde en fazla 3 gösterim; ekrana dönünce yenilenmez.</li>
-<li><b>Asla:</b> içerik, kayıt ya da rapor reklam izlemeye bağlanmaz. Pepapp yorumlarında en sık şikâyet bu: yazıyı açmak için video zorunluluğu.</li>
-<li><b>İlk sürümde yok:</b> banner, tam ekran, otomatik video ve ödüllü video.</li>
-</ul>
-<p class="sm" style="font-size:15px;color:var(--ink)"><b>Neden AdMob değil, sabit sponsor kartı?</b> ChatGPT'nin araştırmasındaki en önemli bulgu: reklamı regl günlerinde gizlemek için AdMob'a o günlerde istek atmamak bile, isteklerin zamanından döngünün tahmin edilmesine yol açabilir. Kart uygulamanın içine gömülü olunca gizleme kararı telefonda kalır, gösterim ya da tıklama ölçülmez. Gelir tarafında da fark küçük: Türkiye'de native reklam için 1.000 gösterim başına yaklaşık 0,05–0,30 $ öngörülüyor (doğrulanmış sektör verisi yok). 10 bin ücretsiz kullanıcıda bu ayda kabaca 1,5–9 $ eder. Bu ölçekte sabit ücretli bir sponsor anlaşması daha mantıklı; asıl gelir Burç+'tan gelir.</p>
-<p class="sm">AdMob daha sonra ayrı bir pilot olarak denenirse: yalnızca 18 yaş üstünde ve izin alındıktan sonra başlatılır; kişiselleştirilmemiş reklam, G içerik derecesi, aracı ağ yok; flört, kumar, alkol, kilo verme ve gebelik testi gibi kategoriler engelli; Android'de reklam kimliği izni kaldırılır; AB'de Google'ın onay ekranı (UMP) kullanılır. Bu yapıda ATT izni gerekmiyor.</p>
-</section>
-
-<section>
-<h2>Rakipler: kim neye para alıyor</h2>
-<div class="scroll"><table class="stack"><thead><tr><th>Uygulama</th><th>Ücretsiz</th><th>Ücretli</th><th>Türkiye fiyatı</th><th>Gizlilik ve not</th></tr></thead><tbody>
-<tr><td>Flo</td><td>Takip, tahmin, belirti kaydı</td><td>Günlük içgörü, uzman videoları, gebelik, gizli sohbetler</td><td class="nw">57,99–639,99 TL</td><td>Kimlik ve kullanım verisiyle izleme beyan ediyor; 2025'te Meta aleyhine jüri kararı çıktı.</td></tr>
-<tr><td>Clue</td><td>Takip, tahmin, takvim</td><td>Clue Plus: derin analiz, gelişmiş tahmin, ek modlar</td><td class="nw">59,99–379 TL</td><td>Berlin merkezli, GDPR; yine de tanımlayıcılarla izleme beyanı var.</td></tr>
-<tr><td>Pepapp</td><td>Takip, astroloji, içerik (reklamlı)</td><td>Reklamsız kullanım, ek içerik</td><td class="nw">29,99–599,99 TL</td><td>Türkiye'de lider, 13+ yaş. Üçüncü taraf reklam için tanımlayıcı topluyor; yorumlarda reklam artışı şikâyeti var.</td></tr>
-<tr><td>Stardust</td><td>Takip, ay ve astroloji</td><td>All Access</td><td class="nw">yıllık ~25–40 $</td><td>Mozilla incelemesine göre açılışta üçüncü taraf izleme; şifreleme iddiası sonradan geri çekildi.</td></tr>
-<tr><td>LUNİVA</td><td>Takip, tahmin, kayıt</td><td>Premium</td><td class="nw">0,99 $/ay · 2,99 $/yıl</td><td>Bizimle aynı vaat: kayıt yok, veri telefonda. Yeni, henüz puanı yok.</td></tr>
-<tr><td>Daya, Aura, Naya</td><td>Hesapsız, reklamsız takip</td><td>Değişiyor</td><td class="nw">—</td><td>Gizlilik vaadi artık yaygın; tek başına fark yaratmıyor.</td></tr>
-</tbody></table></div>
-<p class="sm">Fiyat aralıkları Türkiye App Store listelerinden (farklı süre ve kampanyalar dahil). Stardust ve LUNİVA fiyatları ABD listesinden.</p>
-</section>
-
-<div class="grid2">
-<section>
-<h2>Ücretsiz ve Burç+</h2>
-<ul class="cl">
-<li><b>Her zaman ücretsiz:</b> regl ve belirti kaydı, aralıklı tahmin, doğurganlık penceresi, iştah ve şişkinlik kalıpları, takvim, analiz, muayene özeti, ayrıntılı doktor raporu, hatırlatmalar, Face ID, Gizli mod, şifreli taşıma, genel günlük, aylık ve yıllık burç yorumu, “Döngünle birlikte” notu.</li>
-<li><b>Burç+:</b> haritana göre kişisel günlük ve aylık yorum; yıllık planda 2027 yorumu; reklam kartı kalkar. 3 gün ücretsiz deneme var; bir günlük kişisel yorum da ücretsiz okunur.</li>
-</ul>
-<div class="prc">
-<div><b>99,99 TL</b><span>Aylık · net ~70,83 TL</span></div>
-<div class="on"><b>999,99 TL</b><span>Yıllık, öne çıkan · ayda ~83 TL</span></div>
-<div><b>199,99 TL</b><span>2027 raporu · tek ödeme</span></div>
-</div>
-<p class="sm">Net tutar KDV düşüldükten ve %15 mağaza payından sonra (Apple Small Business, Google Play abonelik); standart Apple aboneliğinde ilk yıl %30. Avrupa: 3,99 € · 29,99 € · 7,99 €. Türkiye'de burç uygulamaları: Co–Star 349,99 TL/ay, Yıldız Haritam 249,99 TL/ay, Ms Astro 169,99 TL/ay, Pepapp 149,99 TL/ay, Talya 99,99 TL/ay. Yapay zekâ maliyeti kullanıcı başına ayda ~0,15 $ (GPT-6.2 Sol), daha küçük modelle birkaç sent.</p>
-</section>
-<section>
-<h2>Tahmin nasıl çalışıyor</h2>
-<div class="calc" id="calc"><p>Önizleme yükleniyor.</p></div>
-</section>
-<section>
-<h2>Mağaza ve yasal kontrol</h2>
-<ul class="cl">
-<li>Apple 5.1.3(ii): sağlık verisi iCloud'da tutulamaz. Şifreli veritabanı iCloud ve Android otomatik yedeklerinden hariç tutulur; sunucuda yedek yok, taşıma kullanıcının şifreli dosyasıyla.</li>
-<li>Apple 5.1.2(i): kişisel veri üçüncü taraf yapay zekâya gitmeden önce ne gideceği ve kime gideceği gösterilir, açık izin alınır. Uygulamadaki izin ekranı bunu yapıyor; izin geri çekilince genel yorumlar ve takip çalışmaya devam eder.</li>
-<li>OpenAI: API verisi eğitimde kullanılmaz, store:false gönderilir; kötüye kullanım kayıtları 30 güne kadar tutulabilir, sıfır saklama ayrıca başvuru ister. Sunucu istek gövdesini kaydetmez, RevenueCat kimliği OpenAI'ye iletilmez, abonelik sunucuda doğrulanır.</li>
-<li>Apple 1.4.1: tıbbi doğruluk iddiası yok, hesap yöntemi uygulamada açıklanıyor.</li>
-<li>“Güvenli gün” iddiası yok; uygulama güvenli gün belirleyemeyeceğini açıkça söylüyor. Hormonal yöntem seçilince doğurganlık tahmini kapanıyor.</li>
-<li>Google Play: Sağlık uygulaması beyanında “Üreme ve cinsel sağlık”, ayrıca “Reklam içerir” ve Veri güvenliği formu.</li>
-<li>Gömülü sponsor kartı veri toplamadığı için ilk sürümde mağaza gizlilik etiketi “Veri toplanmıyor” kalabilir; satın alma ve diğer SDK'lar ayrıca kontrol edilir. AdMob eklenirse topladığı cihaz, konum ve etkileşim verileri beyan edilir.</li>
-<li>KVKK: sağlık verisi özel nitelikli ve telefondan çıkmıyor; yine de aydınlatma metni gerekir. Burç yerleşimlerinin OpenAI'ye gitmesi yurt dışına aktarım sayılır: dayanağı ayrıca belirlenir, standart sözleşme kullanılırsa imzadan sonra beş iş günü içinde Kurum'a bildirilir. Yayından önce bir avukata gösterilmeli.</li>
-<li>Yaş: Flo, Clue ve Pepapp 13+. İlk sürümde cinsel yaşam kaydı ve topluluk yok.</li>
-</ul>
-</section>
-<section>
-<h2>Modlar</h2>
-<ul class="cl">
-<li><b>Hap, ilk sürümde:</b> hatırlatma ve “aldım” işareti, nötr bildirim, doğurganlık tahminini kapatma. Doz telafisi, koruma yüzdesi ve “güvenli gün” hesabı yok.</li>
-<li><b>Perimenopoz, sıradaki:</b> düzensiz kanama ve belirti günlüğü, tahmini kapatma seçeneği. Menopoz tespiti ya da skor yok.</li>
-<li><b>PCOS:</b> ayrı mod yok; düzensiz döngü desteği herkese açık. Belirtilerden tanı ya da risk skoru çıkarılmaz.</li>
-<li><b>Gebelik denemesi, sonra:</b> ayrı bir akış olarak. Takvimden gebelik olasılığı yüzdesi ya da kesin yumurtlama günü üretilmez.</li>
-</ul>
-</section>
-</div>
-
-<div class="grid2">
-<section>
-<h2>İsim</h2>
-<p style="margin:0"><b>Nar</b> ve <b>Mercan</b> elendi. Nar adıyla Türkiye'de “Nar - Hamilelik Takibi”, Bahreyn'de döngü takibi yapan “Nar: Cycle &amp; Women's Health” var; TÜRKPATENT'te yazılım sınıflarında 23 NAR kaydı çıktı. Mercan'da 42. sınıfta yazılım tasarımını kapsayan 2015/106998 ve 09. sınıfta 2022/097409 kayıtları var.</p>
-<p style="margin:12px 0 0">ChatGPT uydurma, en fazla 7 harfli 12 ad önerdi ve hepsini App Store, Google Play ve TÜRKPATENT'in 09, 42 ve 44. sınıflarında taradı. Öne çıkan üçü:</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Aday</th><th>Okunuş</th><th>Not</th></tr></thead><tbody>
-<tr><td>Azelun</td><td class="nw">a-ze-lun</td><td>İlk tercih. Altı harf, ilk okumada akıcı; “Azelun: Regl Takvimi” mağazada rahat okunuyor.</td></tr>
-<tr><td>Dorunev</td><td class="nw">do-ru-nev</td><td>Türkçede doğal bir ritmi var; genel web aramasında ticari kullanım çıkmadı.</td></tr>
-<tr><td>Elovun</td><td class="nw">e-lo-vun</td><td>Kısa ve nötr; aynı yazımla bir oyun kullanıcı adı görünüyor.</td></tr>
-</tbody></table></div>
-<p class="sm">Üçü de iki mağazada ve TÜRKPATENT'te birebir sonuç vermedi; AZELU, DORUNE ve ELOVU kök sorguları da boş. Benim web aramamda da Azelun adında uygulama ya da marka çıkmadı. Üçü de ana ekranda uygulamanın ne olduğunu ele vermiyor; Gizli mod vaadine uyuyor. Kesin karardan önce: benzer okunuşlu markalar, Avrupa için TMview, App Store Connect'te adın alınabilirliği ve alan adı. Azel- başlangıcı bazı ilaç adlarını (azelaik asit, azelastin) çağrıştırdığı için marka vekili 05. sınıfa da baksın.</p>
-<p class="sm">Diğer temiz adaylar: Arelvu, Melinvu, Neravun, Talnevi, Tanelvi, Alunev, Serunel, Alvuren; Dolune'de kısmi eşleşmeler var. Daha önce elenenler: Luniva (aynı konseptte Türk uygulaması), Ayda (Müslüman kadınlar için regl uygulaması), Ayla, Naya, Nayya, Nini (regl uygulamaları var), Meya (Maya ile karışır).</p>
-</section>
-<section>
-<h2>Mağaza sayfası</h2>
-<div class="scroll"><table class="stack"><thead><tr><th>Alan</th><th>Öneri</th></tr></thead><tbody>
-<tr><td>Ad</td><td>Azelun (yalnızca ad; alt başlıkta “Regl takvimi ve burç yorumu”).</td></tr>
-<tr><td>Alt başlık</td><td>Adet, Döngü ve Belirti Takibi (29 karakter)</td></tr>
-<tr><td>Anahtar kelimeler</td><td>yumurtlama, ovülasyon, menstrüasyon, pms, gecikme, düzensiz, lekelenme, kanama, hatırlatıcı, burç (virgüllerle 95 bayt; sınır 100)</td></tr>
-<tr><td>Görsel sırası</td><td>1. Reglini ne zaman beklemelisin? · 2. Kayıtların telefonunda · 3. Bir dokunuşla kaydet · 4. Takvimine bir bakış · 5. Doğurganlık penceren, iştah ve şişkinlik kalıpların · 6. Burcun ve haritan</td></tr>
-</tbody></table></div>
-<p class="sm">Ad ve alt başlıktaki sözcükler anahtar kelimelerde tekrarlanmıyor; onlar zaten aramada kullanılıyor. “günlük” yerine “burç” girdi: ücretli özellik aramada da bulunsun. Görseller gerçek ekranlardan, örnek verilerle hazırlanır. Apple'a öne çıkarma başvurusunda Türkçe ilk adet rehberi, internetsiz çalışma ve telefonda kalan kayıtlar anlatılır.</p>
-</section>
-</div>
-
-<section>
-<h2>Riskler ve ilk sürümde olmayacaklar</h2>
-<ul class="cl">
-<li><b>Tahminin kesin sanılması:</b> ana ekranda önce tarih aralığı. Yumurtlama metinle ve ayrı işaretle gösterilir; takvimde renk tek başına anlam taşımaz; “güvenli gün” ifadesi yok.</li>
-<li><b>Veri kaybı ya da istemeden görünme:</b> gerçek iPhone ve Android'de yeni telefona geri yükleme, biyometri değişimi, kilit ekranı, uygulama değiştirici, widget ve silme akışı test edilir. Sağlık verisi iCloud'da tutulmaz.</li>
-<li><b>Pencere dışı günlerin güvenli gün sanılması:</b> yeşil renk, günlük yüzde ya da “düşük” etiketi yok; “Azelun güvenli gün belirleyemez” notu her yerde. Düzenli 3 döngü yoksa ya da güven düşükse “güvenilir tahmin gösteremiyoruz”.</li>
-<li><b>Burç yorumunun sağlık tavsiyesi gibi okunması:</b> yapay zekâ isteminde teşhis, ilaç, gebelik, doğum kontrolü ve kesin kehanet yasak; gezegenler belirtilerle ilişkilendirilmez; “yapay zekâyla hazırlanmış · eğlence amaçlı” etiketi.</li>
-<li><b>Marka itirazı ve isim değişikliği:</b> ad kesinleşmeden logo ve reklama para harcanmaz.</li>
-<li><b>İlk sürümde yok:</b> açılışta ödeme ekranı ya da bildirim izni, günlük seri baskısı, sağlık kaydına bağlı kampanya, reklam SDK'sı, partner hesabı. Temel kayıt, Gizli mod ve veri taşıma ücretsiz kalır.</li>
-</ul>
-</section>
-
-<section>
-<h2>Yol haritası</h2>
-<div class="road">
-<div><b>Bu hafta</b><span>Bu önizleme; isim (Azelun, Dorunev ya da Elovun), palet, fiyat ve reklam yerleşimi onayı. Seçilen ad için marka vekili ve App Store Connect kontrolü.</span></div>
-<div><b>2. hafta</b><span>Expo uygulaması: şifreli SQLite, Face ID, yerel ve nötr bildirimler, Gizli mod, alternatif simgeler, şifreli dosyayla taşıma.</span></div>
-<div><b>3. hafta</b><span>Burç: harita ve gökyüzü hesabı telefonda (Astronomy Engine), genel yorum görevi ve kişisel yorum fonksiyonu Supabase'te (izin, 18+, abonelik kontrolü, store:false), döngü notu paketi. Ayrıca nötr widget, muayene özeti ve doktor raporu PDF, Ramazan modu, Duygularım, Keşfet ve sağlık yazıları.</span></div>
-<div><b>4. hafta</b><span>RevenueCat ile Burç+ paketleri (99,99 TL, 999,99 TL, 199,99 TL), gizlilik politikası, KVKK aydınlatma ve yurt dışına aktarım metni, Türkçe ve İngilizce mağaza metinleri, altı mağaza görseli.</span></div>
-<div><b>5. hafta</b><span>Gerçek cihazlarda geri yükleme, kilit ekranı, widget ve silme testleri; ücretsiz yerel test build'leri. Sen “yükle” deyince TestFlight ve Play kapalı test. 2027 Ramazanı 8 Şubat'ta başladığı için yayın Ocak sonuna yetişirse Ramazan modu tam zamanında olur.</span></div>
-<div><b>Sonra</b><span>Perimenopoz modu, gebelik denemesi akışı; gelir gerekirse ayrı bir AdMob pilotu.</span></div>
-</div>
-</section>
-</div></section>
-<footer class="band" style="padding-top:0"><div class="wrap sm">Önizleme: ödeme alınmaz, sponsor kartı örnektir, kayıtlar yalnızca bu tarayıcıda tutulur. Açılıştaki döngüler ve belirtiler örnek veridir.</div></footer>
-
-<style id="pw">
+<style id="pwcss">
 .sh .plan{align-items:center;padding:11px 14px;gap:12px}
 .sh .hd+.plan{margin-top:2px}
 .sh .plan>span:first-child{min-width:0;flex:1 1 auto}
@@ -734,11 +436,33 @@ ul.cl li::before{content:"";position:absolute;left:2px;top:.5em;width:10px;heigh
 .pw-st small{display:block;font-weight:600;color:var(--mut);font-size:12px;margin-top:2px;word-break:break-word}
 .pw-st button{flex:none;border:0;border-radius:12px;min-height:40px;padding:0 12px;background:var(--pri);color:var(--prif);font-weight:800;font-size:14px}
 .btn[disabled]{opacity:.55}
+html.app .onz{display:none!important}
 .lgr{display:block;padding:13px 0;border-top:1px solid var(--line);color:var(--acc);font-weight:700;font-size:15px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
 .lgr:first-of-type{border-top:0}
 .sh.on~.toast{bottom:auto;top:calc(env(safe-area-inset-top) + 12px);transform:translateY(-20px)}
 .sh.on~.toast.on{transform:none}
 </style>
+<main class="band"><div class="wrap stage">
+<div class="pcol">
+<div class="phone" id="app" aria-label="Azelun">
+<div class="isl"></div>
+<div class="sb"><span>9:41</span><span><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><g fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></g></svg><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.4 6.8a6.5 6.5 0 0 1 9.2 0l-1.3 1.3a4.7 4.7 0 0 0-6.6 0zM1.2 4.6a9.6 9.6 0 0 1 13.6 0l-1.3 1.3a7.8 7.8 0 0 0-11 0z" fill="currentColor"/></svg><svg width="27" height="12" viewBox="0 0 27 12" aria-hidden="true"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><rect x="24.5" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".45"/></svg></span></div>
+<div class="scr" id="scr"></div>
+<nav class="tb" aria-label="Uygulama sekmeleri">
+<button data-a="tab" data-t="bugun"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.6 4.3 6 7.7 6 10.9a6 6 0 0 1-12 0C6 11.2 8.4 7.8 12 3.5z"/></svg>Bugün</button>
+<button data-a="tab" data-t="takvim"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Takvim</button>
+<button data-a="log" aria-label="Bugünü kaydet"><span class="plus"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
+<button data-a="tab" data-t="burc"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.3 5.2 5.6.6-4.2 3.8 1.2 5.6L12 15.6l-4.9 2.8 1.2-5.6-4.2-3.8 5.6-.6z"/></svg>Burç</button>
+<button data-a="tab" data-t="duygu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8.7 13.8q3.3 2.8 6.6 0"/><path d="M9.2 9.7v.5M14.8 9.7v.5"/></svg>Duygularım</button>
+</nav>
+<div class="home"></div>
+<div class="bd" id="bd" data-a="close"></div>
+<div class="sh" id="sh" role="dialog" aria-modal="true"></div>
+<div class="ovx" id="ovl"></div>
+<div class="toast" id="tst" role="status" aria-live="polite"></div>
+</div>
+</div>
+</div></main>
 <script>
 {
 const K='nar-onizleme-v1';
@@ -1118,7 +842,11 @@ function sarkiKart(y,kis){
 }
 const mchip=(i,t)=>`<span style="${mdv(i)}">${mdIc(i,16)}${esc(t)}</span>`;
 function burcOlcek(){
-  const h=harita(),su=h?h.su:S.bs;if(su!==7)return null;
+  const h=harita(),su=h?h.su:S.bs;if(su==null)return null;
+  const kd=YZC[yzAnahtar('kisi','gun',su)],gd=YZC[yzAnahtar('genel','gun',su)];
+  if(kd&&kd.olcek&&!genc()&&kisAcik('gun')&&S.aiz)return {o:kd.olcek,k:'Kişisel burç yorumun'};
+  if(gd&&gd.olcek)return {o:gd.olcek,k:'Burç yorumun'};
+  if(NAT||su!==7)return null;
   const ornek=h&&h.ay===11&&h.as===6;
   if(ornek&&!genc()&&kisAcik('gun')&&S.aiz)return {o:BT.kis.gun.olcek,k:'Kişisel burç yorumun'};
   return {o:BT.genel.gun.olcek,k:'Burç yorumun'};
@@ -1234,27 +962,27 @@ function vPriv(m){
   return `<div class="hd"><div style="display:flex;gap:10px;align-items:center"><button class="ib" data-a="back" aria-label="Geri">${sv(IC.back,20)}</button><div><h2>Gizlilik</h2><small>ve ayarlar</small></div></div></div>
 <div class="card"><h3>Kayıtların yalnızca bu telefonda</h3><div class="pv">
 <div><span>Hesap</span><em>Yok</em></div>
-<div><span>Regl, belirti ve duygu kayıtları</span><em>Bu cihazda, şifreli</em></div>
+<div><span>Regl, belirti ve duygu kayıtları</span><em>Yalnızca bu telefonda</em></div>
 <div><span>Sunucuya giden sağlık verisi</span><em>${S.s.aizs?'Yalnızca onay verdiğin döngü özeti':'Yok'}</em></div>
 <div><span>Reklam</span><em>Yok</em></div>
 <div><span>Reklamcılarla paylaşılan veri</span><em>Yok</em></div>
 <div><span>Yaş grubu</span><em>${{ust:'18 ve üstü',alt:'18 altı',yok:'Belirtilmedi'}[S.yas]||'Belirtilmedi'}</em></div>
-<div><span>Telefon değişimi</span><em>Şifreli dosyayla, ücretsiz</em></div>
+<div><span>Telefon değişimi</span><em>Şifreli yedekle, ücretsiz</em></div>
 <div><span>Ad ve doğum bilgisi</span><em>Yalnızca bu telefonda</em></div>
 <div><span>Sunucuda yedek</span><em>Yok, her şey telefonda</em></div></div></div>
 <div class="card"><h3>Dil · Language</h3><div class="chips">${[['tr','Türkçe'],['en','English']].map(x=>`<button class="chip" data-a="dil" data-v="${x[0]}" aria-pressed="${(LANG||'tr')===x[0]}">${x[1]}</button>`).join('')}</div></div><div class="card"><h3>Profil</h3><div class="row"><div><b>Adın</b><small>${S.ad?esc(S.ad):'Eklenmedi'}</small></div><button class="pill" data-a="adac">Değiştir</button></div><div class="row"><div><b>Doğum bilgileri</b><small>${S.dg&&S.dg.t?esc([fL(S.dg.t)+' '+S.dg.t.slice(0,4),S.dg.s,S.dg.y].filter(Boolean).join(' · ')):'Eklenmedi · burç yorumu için'}</small></div><button class="pill" data-a="dgac">Düzenle</button></div></div>
-<div class="card">${swb('gizli','Gizli mod','Nötr simge, nötr bildirim ve widget, açılışta Face ID.')}
+<div class="card onz">${swb('gizli','Gizli mod','Nötr simge, nötr bildirim ve widget, açılışta Face ID.')}
 <div class="ls"><div class="t">9:41</div><div class="nt">${ai(S.s.ikon,34)}<div><b>Azelun</b><span>${esc(txt)}</span></div></div></div>
 ${swb('kilit','Face ID ile kilitle','')}${swb('bul','Arka planda içeriği gizle','Uygulama değiştiricide ekran bulanık görünür.')}${swb('wid','Nötr widget','Widget yalnızca gün sayısını gösterir.')}
 <div class="row"><div><b>Uygulama simgesi</b><small>Uygulamanın adı değişmez, simge daha az dikkat çeker.</small></div></div>
 <div class="ics">${['nar','ay','notr'].map(k=>`<button data-a="ikon" data-v="${k}" aria-pressed="${S.s.ikon===k}">${ai(k,52)}<span>${{nar:'Nar',ay:'Ay',notr:'Nötr'}[k]}</span></button>`).join('')}</div>
 <button class="btn sec w" data-a="kilitdene" style="margin-top:12px">${sv(IC.face,20)} Kilidi dene</button></div>
 ${!window.ReactNativeWebView&&(S.prem||S.tad||S.aiz)?`<div class="card"><h3>Burç+</h3><p>${S.prem?(S.pk==='r'?'2027 raporu açık.':'Abonelik açık.'):'Abonelik yok.'}</p><button class="btn sec w" data-a="ipt" style="margin-top:10px">Aboneliği iptal et</button></div>`:''}<div class="card"><h3>Tahmin</h3>${swb('fert','Doğurganlık tahmini','Hormonal doğum kontrolü kullanıyorsan kapatabilirsin; kanama günlerini kaydetmeye devam edebilirsin.')}</div>
-<div class="card"><h3>Hatırlatmalar</h3>${swb('h1','Regl yaklaşınca','2 gün önce')}${swb('h2','Günlük kayıt','Her akşam 21.00')}${swb('hap','Hap hatırlatıcısı','Her gün 22.00')}</div>
+<div class="card"><h3>${NAT?'Hap kartı':'Hatırlatmalar'}</h3>${NAT?'':swb('h1','Regl yaklaşınca','2 gün önce')+swb('h2','Günlük kayıt','Her akşam 21.00')}${swb('hap',NAT?'Günlük hap kartı':'Hap hatırlatıcısı',NAT?'Bugün ekranında hap aldın mı diye sorar.':'Her gün 22.00')}</div>
 <div class="card"><h3>Modüller</h3>${swb('ram','Ramazan modu','Regl günlerini kaza orucu sayacına ekler. 2027 Ramazanı 8 Şubat’ta başlıyor.')}</div>
 <div class="card"><h3>Burç+</h3><p>${S.prem?'Burç+ açık: kişisel burç yorumların açık.':'Uygulamanın tamamı ücretsiz. Burç+ sana özel günlük ve aylık burç yorumunu açar; yıllık planda 2027 yorumu da dahil.'}</p><button class="btn ${S.prem?'sec':'pri'} w" data-a="${S.prem?(window.ReactNativeWebView?'ipt':'premoff'):'pay'}" style="margin-top:12px">${S.prem?(window.ReactNativeWebView?'Aboneliği yönet':'Burç+’ı kapat (önizleme)'):'Burç+’ı gör'}</button></div>
 <div class="card"><h3>Yasal</h3><a class="lgr" href="${lgu('kos')}" target="_blank" rel="noopener" data-a="url" data-u="${lgu('kos')}">Kullanım Koşulları (EULA)</a><a class="lgr" href="${lgu('giz')}" target="_blank" rel="noopener" data-a="url" data-u="${lgu('giz')}">Gizlilik Politikası</a><a class="lgr" href="${lgu('des')}" target="_blank" rel="noopener" data-a="url" data-u="${lgu('des')}">Destek</a></div>
-<div class="card"><h3>Verilerin</h3><p>Kayıtlar yalnızca bu telefonda. Telefon değiştirirken şifreli bir dosya oluştur, yeni telefonda geri yükle; ücretsiz.</p><div class="acts" style="margin-top:10px"><button class="btn sec" data-a="exp">Taşı ve yedekle</button><button class="btn sec" data-a="imp">Geri yükle</button></div><div class="acts" style="margin-top:10px"><button class="btn sec" data-a="smp">Örnek veriler</button><button class="btn sec" data-a="del">Tüm verileri sil</button></div></div>
+<div class="card"><h3>Verilerin</h3><p>Kayıtlar yalnızca bu telefonda. Telefon değiştirirken şifreli bir yedek oluştur, yeni telefonda geri yükle; ücretsiz.</p><div class="acts" style="margin-top:10px"><button class="btn sec" data-a="exp">Taşı ve yedekle</button><button class="btn sec" data-a="imp">Geri yükle</button></div><div class="acts" style="margin-top:10px"><button class="btn sec onz" data-a="smp">Örnek veriler</button><button class="btn sec" data-a="del">Tüm verileri sil</button></div></div>
 <div class="card"><h3>Arkadaşına öner</h3><p>Yalnızca mağaza bağlantısı paylaşılır, kayıtların değil.</p><button class="btn sec w" data-a="inv" style="margin-top:10px">Davet metnini kopyala</button></div>
 <div class="card"><h3>Önemli</h3><p>Tahminler geçmiş kayıtlarına dayanan istatistiksel öngörülerdir. Teşhis, tedavi ya da doğum kontrolü amacı taşımaz.</p><button class="btn sec w" data-a="del" style="margin-top:12px">Baştan başla</button></div>`;
 }
@@ -1332,11 +1060,27 @@ ${durum}
 <button class="btn sec w" data-a="restore" style="margin-top:6px">${tx('Satın alımları geri yükle','Restore purchases')}</button>`);
   if(tut)sh.scrollTop=y0;
 }
+// Yedek: tüm kayıtlar parolayla şifrelenir (PBKDF2-SHA256 + AES-GCM). Şifreli metin paylaşılır ya da kopyalanır;
+// yeni telefonda yapıştırılıp parolayla açılır. Satın alımlar mağazadan geri yüklenir, yedeğe girmez.
+const ydB64=u=>{let t='';for(let i=0;i<u.length;i++)t+=String.fromCharCode(u[i]);return btoa(t)};
+const ydU8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function ydKey(pw,salt){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function ydSifrele(o,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await ydKey(pw,salt),new TextEncoder().encode(JSON.stringify(o))));const a=new Uint8Array(28+ct.length);a.set(salt);a.set(iv,16);a.set(ct,28);return 'AZELUN1.'+ydB64(a)}
+async function ydCoz(t,pw){const m=/AZELUN1\.([A-Za-z0-9+\/=]+)/.exec(String(t).replace(/\s+/g,''));if(!m)throw new Error('bicim');const a=ydU8(m[1]);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(16,28)},await ydKey(pw,a.slice(0,16)),a.slice(28));return JSON.parse(new TextDecoder().decode(pt))}
+const YD_DIS=['rcid','prem','pk','rp1','dn','tad'];
+function ydAl(){const o=JSON.parse(JSON.stringify(S));YD_DIS.forEach(k=>delete o[k]);return o}
+function ydKur(j){
+  if(j&&Array.isArray(j.regl_gunleri))j={v:1,p:j.regl_gunleri,lg:j.kayitlar};
+  if(!j||!Array.isArray(j.p))return false;
+  const tut={};YD_DIS.forEach(k=>{if(S[k]!==undefined)tut[k]=S[k]});snap();
+  S=Object.assign(blank(),{md:{}},j,tut,{v:1});
+  S.p=S.p.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort();S.s=Object.assign(defS(),S.s||{});S.lg=S.lg&&typeof S.lg==='object'?S.lg:{};S.md=S.md&&typeof S.md==='object'?S.md:{};S.ok=S.ok||{};S.rah=S.rah||[];S.onb=true;S.open=null;
+  return true}
 function shExp(){
-  openSh(`${shHead('Taşı ve yedekle','Yeni telefona şifreli dosyayla geç')}<p style="margin:0">Bir dosya parolası belirle. Dosya bu parolayla şifrelenir; parolayı biz bilmeyiz, unutursan dosya açılmaz.</p><input class="tin" type="password" id="pw" autocomplete="off" placeholder="Dosya parolası (en az 6 karakter)" aria-label="Dosya parolası"><button class="btn pri w" data-a="expgo" style="margin-top:12px">Şifreli dosyayı oluştur</button><div id="exo"></div>`);
+  openSh(`${shHead('Taşı ve yedekle','Yeni telefona şifreli yedekle geç')}<p style="margin:0">Bir yedek parolası belirle. Yedek bu parolayla şifrelenir; parolayı biz bilmeyiz, unutursan yedek açılmaz.</p><input class="tin" type="password" id="pw" autocomplete="off" placeholder="Yedek parolası (en az 6 karakter)" aria-label="Yedek parolası"><button class="btn pri w" data-a="expgo" style="margin-top:12px">Şifreli yedeği oluştur</button><div id="exo"></div>`);
 }
 function shImp(){
-  openSh(`${shHead('Geri yükle','Eski telefondan aldığın dosya')}<p style="margin:0">Gerçek uygulamada dosyayı Dosyalar’dan seçersin. Önizlemede dışa aktarılan metni buraya yapıştırabilirsin.</p><textarea id="imx" placeholder="Dosya içeriği"></textarea><input class="tin" type="password" id="ipw" autocomplete="off" placeholder="Dosya parolası" aria-label="Dosya parolası"><button class="btn pri w" data-a="impgo" style="margin-top:12px">Geri yükle</button>`);
+  openSh(`${shHead('Geri yükle','Eski telefondan aldığın yedek')}<p style="margin:0">Şifreli yedek metnini buraya yapıştır ve parolasını yaz.</p><textarea id="imx" placeholder="Yedek metni"></textarea><input class="tin" type="password" id="ipw" autocomplete="off" placeholder="Yedek parolası" aria-label="Yedek parolası"><button class="btn pri w" data-a="impgo" style="margin-top:12px">Geri yükle</button>`);
 }
 let sumN=false;
 function shSum(m){
@@ -1489,7 +1233,7 @@ function dongunle(m){
   const giris=`${m.inP?'Reglinin':PHN[pi]+' evrenin'} içindesin, döngünün ${cd}. günü.`;
   const kul=[S.s.bbel?'belirtilerin':'',S.s.brah&&S.rah.length?'rahatsızlıkların':''].filter(Boolean).join(' ve ');
   const lead=S.ad?esc(S.ad)+', '+giris.charAt(0).toLocaleLowerCase('tr')+giris.slice(1):giris;
-  return `<div class="card"><h3>Döngünle birlikte</h3><p class="btx">${lead} ${tx.map(esc).join(' ')}</p>${pi!==3&&t.length?'<p class="note">Önizlemede bu notlar yalnızca regl öncesi evre için yazıldı.</p>':''}</div>`;
+  return `<div class="card"><h3>Döngünle birlikte</h3><p class="btx">${lead} ${tx.map(esc).join(' ')}</p></div>`;
 }
 function bagSet(h,su){
   const out=[`Güneş ${BRC[su]}`];
@@ -1523,9 +1267,10 @@ function uzak(tur,donem,su,ek){
   const k=yzAnahtar(tur,donem,su);if(YZC[k])return {d:YZC[k]};const st=YZ[k];if(st&&st.s!=='hata')return st;if(st&&st.s==='hata'&&!ek.tekrar)return st;
   YZ[k]={s:'yuk'};const g=gok();
   const body={tur,burc:su,donem,dil:LANG,tarih:T,gok:donem==='gun'?`Ay ${BRC[g.ay]} burcunda, ${g.ph}`:''};
-  if(tur==='kisi'){const h=harita();Object.assign(body,{uid:S.rcid,harita:h?{ay:h.ay,as:h.as}:{},ozet:S.s.aizs?hOzet(model()):[],ucretsiz:!S.prem&&S.tad===T})}
+  if(tur==='kisi'){const h=harita();Object.assign(body,{uid:'azl_'+S.rcid,harita:h?{ay:h.ay,as:h.as}:{},ozet:S.s.aizs?hOzet(model()):[],ucretsiz:!S.prem&&S.tad===T,abone:!!S.prem})}
   try{fetch(SB_URL+'/functions/v1/yorum',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+SB_KEY,apikey:SB_KEY},body:JSON.stringify(body)}).then(r=>r.json().then(j=>({ok:r.ok,j}))).then(({ok,j})=>{
     if(ok&&j.veri){YZC[k]=j.veri;const ks=Object.keys(YZC);if(ks.length>40)ks.slice(0,ks.length-40).forEach(x=>delete YZC[x]);try{localStorage.setItem('azelun-yorum',JSON.stringify(YZC))}catch(e){}delete YZ[k]}
+    else if(j&&j.hata==='abonelik'&&S.prem&&(ek.dn||0)<3){YZ[k]={s:'yuk'};setTimeout(()=>{delete YZ[k];uzak(tur,donem,su,{tekrar:1,dn:(ek.dn||0)+1});if(tab==='burc')keep(render)},3500);return}
     else YZ[k]={s:'hata',h:j&&j.hata};if(tab==='burc')keep(render)}).catch(()=>{YZ[k]={s:'hata'};if(tab==='burc')keep(render)})}catch(e){YZ[k]={s:'hata'}}
   return YZ[k]}
 function uzakHtml(st,tur,donem,su,ornek,ref){
@@ -1542,11 +1287,11 @@ function vBurc(m){
   const hr=[`${BRC[su]} güneşi`,h?`${BRC[h.ay]}${h.aok?'':'?'} ay`:'',h&&h.as!=null?`${BRC[h.as]} yükselen`:''].filter(Boolean).join(' · ');
   const prof=`<div class="hrt"><span>${hr}</span><button class="pill" data-a="dgac">${h?'Düzenle':'Doğum bilgisi ekle'}</button></div>${h&&h.as==null?'<p class="note" style="margin:-6px 0 12px">Saat ve şehir eklersen yükselenin de hesaplanır.</p>':''}`;
   const seg=`<div class="tsw" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['gun','Günlük'],['ay','Aylık'],['yil','Yıllık']].map(x=>`<button data-a="bseg" data-v="${x[0]}" aria-selected="${bseg===x[0]}">${x[1]}</button>`).join('')}</div>`;
-  const dn=bseg==='gun'?'bugün':bseg==='ay'?'Aralık sonu ve Ocak':'2027';
+  const dn=bseg==='gun'?'bugün':bseg==='ay'?`${AY[+T.slice(5,7)-1]} sonu ve ${AY[+T.slice(5,7)%12]}`:String(+T.slice(0,4)+(T.slice(5,7)==='12'?1:0));
   const etk='';
-  const gen=`<div class="card"><small class="eyb">${BRC[su]} · genel · ${dn}</small>${uzakHtml(uzak('genel',bseg,su,{}),'genel',bseg,su,su===7?BT.genel[bseg]:null)}<p class="note">Eğlence amaçlıdır</p></div>`;
+  const gen=`<div class="card"><small class="eyb">${BRC[su]} · genel · ${dn}</small>${uzakHtml(uzak('genel',bseg,su,{}),'genel',bseg,su,!NAT&&su===7?BT.genel[bseg]:null)}<p class="note">Eğlence amaçlıdır</p></div>`;
   const ornek=su===7&&h&&h.ay===11&&h.as===6;
-  const ky=ornek?BT.kis[bseg]:null;
+  const ky=!NAT&&ornek?BT.kis[bseg]:null;
   const yok='<p class="note">Bu harita için önizlemede örnek metin yok; uygulamada yorum senin haritana göre hazırlanır.</p>';
   let kis;
   if(genc())kis=`<div class="card"><small class="eyb">Sana özel · ${dn}</small><p>Kişisel yorum 18 yaş ve üstü için. Genel yorumlar ve tüm takip özellikleri açık.</p></div>`;
@@ -1694,8 +1439,13 @@ app.addEventListener('click',e=>{
     case 'sum':shSum(model());break;
     case 'sumn':sumN=!sumN;shSum(model());break;
     case 'imp':shImp();break;
-    case 'expgo':{const pw=(document.getElementById('pw')||{}).value||'';if(pw.length<6){toast('Parola en az 6 karakter olmalı.');break}const j=JSON.stringify({regl_gunleri:S.p,kayitlar:S.lg});document.getElementById('exo').innerHTML=`<p class="note" style="font-size:15px;color:var(--ink)">Dosya hazır: <b>nar-yedek-${T}.nar</b>. Gerçek uygulamada paylaş menüsü açılır; AirDrop, Dosyalar ya da e-postayla yeni telefona gönderirsin.</p><textarea id="ex" readonly style="min-height:120px">${esc(j)}</textarea><button class="btn sec w" data-a="copy" style="margin-top:8px">Önizleme: içeriği kopyala</button>`;break}
-    case 'impgo':{const t=(document.getElementById('imx')||{}).value||'';let j=null;try{j=JSON.parse(t)}catch(err){}if(!j||!Array.isArray(j.regl_gunleri)){toast('Dosya okunamadı.');break}snap();S.p=j.regl_gunleri.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort();S.lg=j.kayitlar&&typeof j.kayitlar==='object'?j.kayitlar:{};S.onb=true;S.open=null;save();closeSh();render();toast('Kayıtlar geri yüklendi.',true);break}
+    case 'expgo':{const pw=(document.getElementById('pw')||{}).value||'';if(pw.length<6){toast('Parola en az 6 karakter olmalı.');break}
+      ydSifrele(ydAl(),pw).then(t=>{const o=document.getElementById('exo');if(!o)return;o.innerHTML=`<p class="note" style="font-size:15px;color:var(--ink)">Şifreli yedek hazır. Kendine gönder ya da kopyala; yeni telefonda Geri yükle’ye yapıştır.</p><textarea id="ex" readonly style="min-height:110px">${esc(t)}</textarea><div class="acts" style="margin-top:8px">${NAT?'<button class="btn pri" data-a="ydpay">Paylaş</button>':''}<button class="btn sec" data-a="copy">Kopyala</button></div>`;trx(o)}).catch(()=>toast('Yedek oluşturulamadı.'));break}
+    case 'ydpay':{const t=document.getElementById('ex');if(t&&NAT)nsend('share',{text:t.value});break}
+    case 'impgo':{const t=((document.getElementById('imx')||{}).value||'').trim(),pw=(document.getElementById('ipw')||{}).value||'';
+      const bitir=j=>{if(!ydKur(j)){toast('Yedek okunamadı.');return}save();closeSh();render();toast('Kayıtlar geri yüklendi.',true)};
+      if(t.charAt(0)==='{'){let j=null;try{j=JSON.parse(t)}catch(err){}bitir(j);break}
+      ydCoz(t,pw).then(bitir).catch(err=>toast(err&&err.message==='bicim'?'Yedek okunamadı.':'Parola yanlış ya da yedek metni eksik.'));break}
     case 'inv':{const t='Regl takibi için Azelun’u kullanıyorum: hesap yok, kayıtlar telefonda kalıyor. App Store ve Google Play’de “Azelun” diye arat.';try{navigator.clipboard.writeText(t).then(()=>toast('Davet metni kopyalandı; kişisel bilgi içermez.'),()=>toast(t))}catch(err){toast(t)}break}
     case 'sw':{const k=b.dataset.k;S.s[k]=!S.s[k];
       if(k==='gizli'){if(S.s.gizli){S.s.kilit=true;S.s.bul=true;S.s.wid=true;S.s.ikon='notr'}toast(S.s.gizli?'Gizli mod açık: nötr simge, nötr bildirim, Face ID.':'Gizli mod kapalı.')}

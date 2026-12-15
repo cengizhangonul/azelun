@@ -105,7 +105,9 @@ Deno.serve(async (req) => {
   try {
     if (b.tur !== "kisi") return j({ veri: await genelGetir(burc, donem, anahtar, dil, gok) });
 
-    const uid = String(b.uid || "");
+    // Uygulama kimliği: "azl_<uuid>". Uygulamanın ilk sürümleri kimliği öneksiz gönderdiği için o biçim de kabul edilir.
+    const ham = String(b.uid || "").toLowerCase();
+    const uid = ham.startsWith("azl_") ? ham : "azl_" + ham;
     if (!/^azl_[0-9a-f-]{36}$/.test(uid)) return j({ hata: "uid" }, 400);
     const bugun = istanbulBugun();
     const { data: say } = await db.from("istek_sayaci").select("adet").eq("uid", uid).eq("gun", bugun).maybeSingle();
@@ -113,7 +115,9 @@ Deno.serve(async (req) => {
     await db.from("istek_sayaci").upsert({ uid, gun: bugun, adet: (say?.adet || 0) + 1 });
 
     const onb = await db.from("kisi_yorum").select("veri,ucretsiz").eq("uid", uid).eq("donem", donem).eq("anahtar", anahtar).eq("dil", dil).maybeSingle();
-    const odenmis = await hak(uid, donem);
+    let odenmis = await hak(uid, donem);
+    // Satın almanın hemen ardından RevenueCat kaydı birkaç saniye gecikebilir: uygulama "abone" diyorsa bir kez daha bakılır.
+    if (!odenmis && b.abone === true) { await new Promise((r) => setTimeout(r, 2000)); odenmis = await hak(uid, donem); }
     if (onb.data && (odenmis || onb.data.ucretsiz)) return j({ veri: onb.data.veri, ucretsiz: onb.data.ucretsiz });
     let ucretsiz = false;
     if (!odenmis) {

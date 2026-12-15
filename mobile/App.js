@@ -7,7 +7,7 @@
 //  - Dış bağlantılar (kullanım koşulları, gizlilik, destek, abonelik yönetimi) Safari / tarayıcıda açılır.
 //  - Cihaz dili ve ülkesi web katmanına verilir (WKWebView'da navigator.language uygulama paketinin diline bağlıdır).
 import React, { useRef, useEffect } from 'react';
-import { StyleSheet, Platform, Linking, View, Text, Pressable, AppState, Settings, I18nManager } from 'react-native';
+import { StyleSheet, Platform, Linking, View, Text, Pressable, AppState, Settings, I18nManager, Share } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { WebView } from 'react-native-webview';
 import * as Notifications from 'expo-notifications';
@@ -162,7 +162,7 @@ export default function App() {
     if (st.done[k]) return; st.done[k] = 1;
     try { await finishTransaction({ purchase: p, isConsumable: false }) } catch (e) { }
     const mine = !!st.buying; st.buying = null;
-    toRevenueCat(p, st.uid);
+    await toRevenueCat(p, st.uid);   // en çok 8 sn; hata satın almayı etkilemez
     const ent = await entitlement();
     send('ent', ent.ok && ent.active ? ent : { ok: true, active: true, sku: p.productId });
     if (mine) send('iap-buy', { ok: true, sku: p.productId });
@@ -250,6 +250,7 @@ export default function App() {
       Linking.openURL(url).catch(() => {}); return;
     }
     if (m.type === 'open-url' && typeof m.url === 'string' && /^(https|mailto):/.test(m.url)) { Linking.openURL(m.url).catch(() => {}); return }
+    if (m.type === 'share' && typeof m.text === 'string' && m.text.length < 2000000) { Share.share({ message: m.text }).catch(() => {}); return }
   }
 
   // uygulamanın kendi sitesi dışındaki her bağlantı tarayıcıda açılır

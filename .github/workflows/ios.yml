@@ -11,20 +11,25 @@ on:
         default: compile
   # Dal itmesiyle de çalışır: ios-smoke = simülatör sınaması ve ekran görüntüleri; ios-release = arşiv + TestFlight.
   push:
-    branches: [ios-smoke, ios-release]
+    branches: [ios-smoke, ios-release, ios-release-26]
 concurrency:
   group: ios-${{ github.ref_name }}-${{ inputs.mode || 'push' }}
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-15
+    # macOS makineleri yoğun olabildiği için simülatör sınaması iki ayrı makine türünde birlikte denenir.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON((github.ref_name == 'ios-smoke' && '["macos-15","macos-26"]') || (github.ref_name == 'ios-release-26' && '["macos-26"]') || '["macos-15"]') }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
       TEAM_ID: 33N835G66U
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       BUILD_NUMBER: ${{ github.run_number }}
-      MODE: ${{ inputs.mode || (github.ref_name == 'ios-release' && 'release') || (github.ref_name == 'ios-smoke' && 'smoke') || 'compile' }}
+      MODE: ${{ inputs.mode || (startsWith(github.ref_name, 'ios-release') && 'release') || (github.ref_name == 'ios-smoke' && 'smoke') || 'compile' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,7 +38,9 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/package-lock.json
       - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_26.2.app; xcodebuild -version
+        run: |
+          X=/Applications/Xcode_26.2.app; [ -d "$X" ] || X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          echo "xcode: $X"; sudo xcode-select -s "$X"; xcodebuild -version
       - name: Check required assets
         working-directory: mobile
         run: |
@@ -122,7 +129,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && env.MODE == 'smoke'
         with:
-          name: smoke-screenshots
+          name: smoke-screenshots-${{ matrix.os }}
           path: mobile/smoke/
           if-no-files-found: ignore
       - name: Write API key (not printed)
