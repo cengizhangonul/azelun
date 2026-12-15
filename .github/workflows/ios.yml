@@ -113,12 +113,12 @@ jobs:
           if [ -n "$VIDEO" ]; then
             xcrun simctl boot "$PH"; xcrun simctl bootstatus "$PH" -b; xcrun simctl install "$PH" "$APP"
             xcrun simctl status_bar "$PH" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
-            xcrun simctl launch "$PH" "$BID" -AppleLanguages "(en-US)" -AppleLocale en_US >/dev/null; sleep 40; xcrun simctl terminate "$PH" "$BID" || true
+            xcrun simctl launch "$PH" "$BID" -AppleLanguages "(en-US)" -AppleLocale en_US >/dev/null; sleep 120; xcrun simctl terminate "$PH" "$BID" || true
             xcrun simctl io "$PH" recordVideo --codec=h264 --force smoke/azelun_review.mp4 & REC=$!; sleep 3
-            xcrun simctl launch "$PH" "$BID" -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest pay >/dev/null; sleep 12
-            xcrun simctl launch --terminate-running-process "$PH" "$BID" -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest kos >/dev/null; sleep 16
-            xcrun simctl launch --terminate-running-process "$PH" "$BID" -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest giz >/dev/null; sleep 16
-            xcrun simctl launch --terminate-running-process "$PH" "$BID" -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest ayar >/dev/null; sleep 8
+            xcrun simctl launch "$PH" "$BID" -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest pay >/dev/null; sleep 45
+            xcrun simctl launch --terminate-running-process "$PH" "$BID" -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest kos >/dev/null; sleep 50
+            xcrun simctl launch --terminate-running-process "$PH" "$BID" -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest giz >/dev/null; sleep 50
+            xcrun simctl launch --terminate-running-process "$PH" "$BID" -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest ayar >/dev/null; sleep 35
             kill -INT $REC; wait $REC || true; ls -la smoke; exit 0
           fi
           if [ -n "$IPAD_ONLY" ]; then
