@@ -11,7 +11,7 @@ on:
         default: compile
   # Dal itmesiyle de çalışır: ios-smoke = simülatör sınaması ve ekran görüntüleri; ios-release = arşiv + TestFlight.
   push:
-    branches: [ios-smoke, ios-smoke-ipad, ios-release, ios-release-26, ios-release-intel]
+    branches: [ios-smoke, ios-smoke-ipad, ios-video, ios-release, ios-release-26, ios-release-intel]
 concurrency:
   group: ios-${{ github.ref_name }}-${{ inputs.mode || 'push' }}
   cancel-in-progress: true
@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON((github.ref_name == 'ios-smoke' && '["macos-15","macos-26","macos-15-intel"]') || (github.ref_name == 'ios-smoke-ipad' && '["macos-15","macos-15-intel"]') || (github.ref_name == 'ios-release-26' && '["macos-26"]') || (github.ref_name == 'ios-release-intel' && '["macos-15-intel"]') || '["macos-15"]') }}
+        os: ${{ fromJSON((github.ref_name == 'ios-smoke' && '["macos-15","macos-26","macos-15-intel"]') || (github.ref_name == 'ios-smoke-ipad' && '["macos-15","macos-15-intel"]') || (github.ref_name == 'ios-video' && '["macos-15-intel"]') || (github.ref_name == 'ios-release-26' && '["macos-26"]') || (github.ref_name == 'ios-release-intel' && '["macos-15-intel"]') || '["macos-15"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
@@ -29,8 +29,9 @@ jobs:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       BUILD_NUMBER: ${{ github.run_number }}
-      MODE: ${{ inputs.mode || (startsWith(github.ref_name, 'ios-release') && 'release') || (startsWith(github.ref_name, 'ios-smoke') && 'smoke') || 'compile' }}
+      MODE: ${{ inputs.mode || (startsWith(github.ref_name, 'ios-release') && 'release') || ((startsWith(github.ref_name, 'ios-smoke') || github.ref_name == 'ios-video') && 'smoke') || 'compile' }}
       IPAD_ONLY: ${{ github.ref_name == 'ios-smoke-ipad' && '1' || '' }}
+      VIDEO: ${{ github.ref_name == 'ios-video' && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -109,6 +110,17 @@ jobs:
             xcrun simctl launch --terminate-running-process "$U" "$BID" "$@" >/dev/null
             sleep "$W"; xcrun simctl io "$U" screenshot "smoke/$F.png" >/dev/null 2>&1 || true; echo "shot $F"
           }
+          if [ -n "$VIDEO" ]; then
+            xcrun simctl boot "$PH"; xcrun simctl bootstatus "$PH" -b; xcrun simctl install "$PH" "$APP"
+            xcrun simctl status_bar "$PH" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
+            xcrun simctl launch "$PH" "$BID" -AppleLanguages "(en-US)" -AppleLocale en_US >/dev/null; sleep 40; xcrun simctl terminate "$PH" "$BID" || true
+            xcrun simctl io "$PH" recordVideo --codec=h264 --force smoke/azelun_review.mp4 & REC=$!; sleep 3
+            xcrun simctl launch "$PH" "$BID" -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest pay >/dev/null; sleep 12
+            xcrun simctl launch --terminate-running-process "$PH" "$BID" -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest kos >/dev/null; sleep 16
+            xcrun simctl launch --terminate-running-process "$PH" "$BID" -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest giz >/dev/null; sleep 16
+            xcrun simctl launch --terminate-running-process "$PH" "$BID" -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest ayar >/dev/null; sleep 8
+            kill -INT $REC; wait $REC || true; ls -la smoke; exit 0
+          fi
           if [ -n "$IPAD_ONLY" ]; then
             xcrun simctl boot "$PAD"; xcrun simctl bootstatus "$PAD" -b; xcrun simctl install "$PAD" "$APP"
             xcrun simctl launch --terminate-running-process "$PAD" "$BID" -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest pay >/dev/null
