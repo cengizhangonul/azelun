@@ -1,4 +1,4 @@
-RESUBMISSION NOTES (version 1.0, new build) — both issues from the 15 December review are fixed.
+RESUBMISSION NOTES (version 1.0, build 16) — both issues from the 15 December review are fixed.
 
 1) Guideline 3.1.2(c) — Terms of Use (EULA) and Privacy Policy links
 In the app: Today tab > settings button (top right, "Privacy and settings") > Burç+ > "See Burç+". The purchase screen shows for each product its title (Burç+ Yearly, Burç+ Monthly, 2027 Report), its length (1 year / 1 month / one-time payment), its price read from the App Store, and the free-trial and auto-renewal terms. Directly below the purchase button there are two buttons, "Terms of Use (EULA)" and "Privacy Policy"; both open in Safari. The same links are also in Privacy and settings > Legal.
@@ -6,7 +6,7 @@ In the metadata: the Privacy Policy URL field is filled in, and the Terms of Use
 The app now follows the device language: Turkish on Turkish devices or in the Turkey region, English everywhere else. The language can also be changed in Privacy and settings > Language.
 
 2) Guideline 2.1(b) — the purchase failed
-Cause: the three In-App Purchase products were available only in the Turkey storefront, so StoreKit returned no products on the review device. Fix: all three products are now available in all 175 countries and regions, including the United States, with the 3-day free trial, and the app itself is available in all countries and regions. The purchase screen reads the price and trial from StoreKit and offers "Try again" if the App Store cannot be reached. The Paid Apps Agreement is active.
+Cause: the three In-App Purchase products were available only in the Turkey storefront, so StoreKit returned no products on the review device. Fix: all three products are now available in every country and region where the app is offered, including the United States, with the 3-day free trial on both subscriptions. The app itself is now offered in 174 countries and regions. The purchase screen reads the price and trial from StoreKit and offers "Try again" if the App Store cannot be reached. The Paid Apps Agreement is active.
 Products: com.azelun.app.burcplus.aylik (Burç+ Monthly, auto-renewable, 1 month), com.azelun.app.burcplus.yillik (Burç+ Yearly, auto-renewable, 1 year), com.azelun.app.rapor2027 (2027 Report, non-consumable). Restore: purchase screen > "Restore purchases".
 After a purchase, the personal reading is on the Horoscope tab under "Just for you" (it asks once for age confirmation and consent before the first personal reading).
 
