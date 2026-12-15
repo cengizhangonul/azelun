@@ -22,8 +22,10 @@ def terr_of(path, params):
     return f"attrs={json.dumps(A(d))} sayfa_ülke={len(terr)} toplam={more} USA={'USA' in terr} TUR={'TUR' in terr}"
 
 apps, _ = allpages('/v1/apps', {'limit': 50, 'fields[apps]': 'name,bundleId,primaryLocale'})
+import os
 for ap in apps:
     aid = ap['id']; a = A(ap)
+    if os.environ.get('BUNDLE_ONLY') and a.get('bundleId') != 'com.azelun.app': continue
     hdr(f"{a.get('bundleId')} | {a.get('name')} | primaryLocale={a.get('primaryLocale')}")
     st, av = raw(f'/v1/apps/{aid}/appAvailabilityV2')
     if st < 400:
