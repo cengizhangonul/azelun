@@ -148,7 +148,12 @@ export default function App() {
       const act = (list || []).filter(p => p && SKUS.includes(p.productId) && (!p.expirationDateIOS || +p.expirationDateIOS > now));
       iap.current.active = act;
       const sub = act.find(p => SUBS.includes(p.productId));
-      return { ok: true, active: act.length > 0, sku: (sub || act[0])?.productId || null };
+      if (act.length) return { ok: true, active: true, sku: (sub || act[0]).productId };
+      // Yeni satın alma StoreKit listesine birkaç saniye geç düşebilir: bu oturumda az önce tamamlanan satın alma
+      // 30 dakika boyunca etkin sayılır, böylece uygulama mağaza penceresinden dönünce kilit geri kapanmaz.
+      const r = iap.current.recent;
+      if (r && now - r.at < 30 * 60 * 1000) return { ok: true, active: true, sku: r.sku };
+      return { ok: true, active: false, sku: null };
     } catch (e) { return { ok: false, active: null, error: errCode(e) } }
   }
   const pushEnt = async () => send('ent', await entitlement());
@@ -160,6 +165,7 @@ export default function App() {
     if (p.purchaseState === 'pending') { if (st.buying) { st.buying = null; send('iap-buy', { ok: false, pending: true }) } return }
     const k = String(p.transactionId || p.id || p.purchaseToken || p.productId);
     if (st.done[k]) return; st.done[k] = 1;
+    st.recent = { sku: p.productId, at: Date.now() };
     try { await finishTransaction({ purchase: p, isConsumable: false }) } catch (e) { }
     const mine = !!st.buying; st.buying = null;
     await toRevenueCat(p, st.uid);   // en çok 8 sn; hata satın almayı etkilemez

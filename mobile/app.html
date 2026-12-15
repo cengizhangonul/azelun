@@ -1587,7 +1587,7 @@ window.__native=(n,p)=>{
   if(n==='iap-restore'){toast(p&&p.active?'Burç+ geri yüklendi.':'Geri yüklenecek satın alım bulunamadı.')}
   if(n==='iap-products'){if(p&&p.ok){STORE.st='ok';STORE.p={};(p.products||[]).forEach(x=>{STORE.p[x.id]=x});STORE.err=''}else{STORE.st='err';STORE.err=String((p&&p.error)||'')}STORE.sf=(p&&p.sf)||'';if(payOpen())shPay(true)}
   if(n==='iap-buy'){payBusy=false;clearTimeout(shPay.t);
-    if(p&&p.ok){payMsg='';if(payOpen()){closeSh();toast(p.sku===SKU.r?'2027 raporu açıldı.':'Burç+ açıldı.')}}
+    if(p&&p.ok){payMsg='';const was=S.prem;S.prem=true;S.pk=p.sku===SKU.r?'r':p.sku===SKU.m?'m':'y';save();if(payOpen()){closeSh();toast(p.sku===SKU.r?'2027 raporu açıldı.':'Burç+ açıldı.')}if(!was)keep(render)}
     else if(p&&p.pending){payMsg='';if(payOpen())shPay(true);toast('Ödeme onay bekliyor.')}
     else if(p&&p.cancelled){payMsg='';if(payOpen())shPay(true)}
     else{const kod=String((p&&p.error)||'');if(kod==='not-ready'){STORE.st='err';STORE.p={};STORE.err=String((p&&p.detail)||'');payMsg=''}
