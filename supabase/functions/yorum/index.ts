@@ -22,6 +22,15 @@ function anahtarYap(donem: string, tarih: string) {
   return String(m === 12 ? y + 1 : y);
 }
 
+// Yorum dili: telefonun dili. tr ve en kendi istemleriyle; diğer diller İngilizce istemle yazılır, çıktı o dilde istenir.
+const DILLER: Record<string, string> = { de: "German", fr: "French", es: "Spanish", it: "Italian", pt: "Portuguese", nl: "Dutch", sv: "Swedish", nb: "Norwegian", da: "Danish", fi: "Finnish", pl: "Polish", cs: "Czech", sk: "Slovak", hu: "Hungarian", ro: "Romanian", bg: "Bulgarian", el: "Greek", ru: "Russian", uk: "Ukrainian", ar: "Arabic", he: "Hebrew", fa: "Persian", hi: "Hindi", id: "Indonesian", ms: "Malay", th: "Thai", vi: "Vietnamese", ja: "Japanese", ko: "Korean", zh: "Chinese (Simplified)", az: "Azerbaijani", ka: "Georgian", hr: "Croatian", sr: "Serbian (Latin script)", sl: "Slovenian", lt: "Lithuanian", lv: "Latvian", et: "Estonian", ca: "Catalan", kk: "Kazakh", uz: "Uzbek (Latin script)" };
+function dilAl(x: unknown) {
+  let d = String(x || "").toLowerCase().replace("_", "-").split("-")[0];
+  if (d === "no" || d === "nn") d = "nb";
+  return d === "tr" || d === "en" || DILLER[d] ? d : "en";
+}
+const yazDil = (dil: string) => dil === "tr" ? "Türkçe yaz." : dil === "en" ? "Write in English." : `Write every text value in the JSON (headline, section titles, scale labels, suggestion, sky notes) in ${DILLER[dil]}, naturally, as a native speaker would. Keep the JSON keys in English.`;
+
 const OLC = ["ruh_hali", "enerji", "ask", "is_okul", "para"];
 function dogrula(v: any, donem: string) {
   if (!v || typeof v !== "object") return null;
@@ -36,12 +45,12 @@ function dogrula(v: any, donem: string) {
 const KURAL_TR = `Kurallar: Sıcak, samimi, duygusal ve "sen" diliyle yaz; 18–40 yaş kadınlara hitap et. Burç terimlerini metinde açıklama, metin gündelik dille yazılsın. Kesin kehanet, korkutucu ifade, tıbbi tavsiye, teşhis, ilaç, gebelik, doğurganlık, "güvenli gün" ya da doğum kontrolü hakkında hiçbir şey yazma. Para konusunda yatırım tavsiyesi verme. Kumar, alkol önerme. Eğlence ve kendini tanıma amaçlıdır. Yalnızca JSON döndür.`;
 const KURAL_EN = `Rules: Write warmly and emotionally, addressing the reader as "you"; the audience is women aged 18–40. Use everyday language, don't explain astrology jargon. No certain predictions, nothing frightening, no medical advice, diagnosis, medication, pregnancy, fertility, "safe days" or birth control. No investment advice. Don't suggest gambling or alcohol. For entertainment and self-reflection. Return JSON only.`;
 
-function sema(donem: string, en: boolean) {
+function sema(donem: string, en: boolean, cev = "") {
   const parca = donem === "gun"
-    ? (en ? `3 sections titled exactly "Your feelings", "Love and relationships", "Work, school and money"` : `3 bölüm, başlıkları tam olarak "Duyguların", "Aşk ve ilişkiler", "İş, okul ve para"`)
+    ? (en ? (cev ? `3 sections whose titles are the ${cev} translation of "Your feelings", "Love and relationships", "Work, school and money"` : `3 sections titled exactly "Your feelings", "Love and relationships", "Work, school and money"`) : `3 bölüm, başlıkları tam olarak "Duyguların", "Aşk ve ilişkiler", "İş, okul ve para"`)
     : donem === "ay"
       ? (en ? `3 sections, each titled with a date range and a one-word theme, e.g. "24–31 Dec · Longing", covering the rest of this month and next month` : `3 bölüm, her başlık tarih aralığı ve tek kelimelik tema, örn. "24–31 Aralık · Özlem"; bu ayın kalanı ve gelecek ayı kapsasın`)
-      : (en ? `4 sections titled "Winter", "Spring", "Summer", "Autumn"` : `4 bölüm, başlıkları "Kış", "İlkbahar", "Yaz", "Sonbahar"`);
+      : (en ? (cev ? `4 sections whose titles are the ${cev} words for "Winter", "Spring", "Summer", "Autumn"` : `4 sections titled "Winter", "Spring", "Summer", "Autumn"`) : `4 bölüm, başlıkları "Kış", "İlkbahar", "Yaz", "Sonbahar"`);
   return en
     ? `JSON shape: {"baslik": short headline (max 60 chars), "olcek": {"ruh_hali":[1-5,"one-word label"],"enerji":[..],"ask":[..],"is_okul":[..],"para":[..]}, "govde": [[section title, 2–3 sentences], ...] with ${parca}, "oneri": one gentle suggestion sentence, "kucuk_bilgi": [up to 3 short sky notes, ONLY from the sky facts given; empty array if none given]}`
     : `JSON biçimi: {"baslik": kısa başlık (en çok 60 karakter), "olcek": {"ruh_hali":[1-5,"tek kelime etiket"],"enerji":[..],"ask":[..],"is_okul":[..],"para":[..]}, "govde": [[bölüm başlığı, 2–3 cümle], ...] ${parca}, "oneri": tek cümlelik nazik öneri, "kucuk_bilgi": [en çok 3 kısa gökyüzü notu, YALNIZCA verilen gökyüzü bilgilerinden; verilmediyse boş dizi]}`;
@@ -61,11 +70,11 @@ async function openai(sistem: string, kullanici: string) {
 async function genelGetir(burc: number, donem: string, anahtar: string, dil: string, gok: string) {
   const { data } = await db.from("genel_yorum").select("veri").eq("burc", burc).eq("donem", donem).eq("anahtar", anahtar).eq("dil", dil).maybeSingle();
   if (data) return data.veri;
-  const en = dil === "en", ad = (en ? BRC_EN : BRC_TR)[burc];
+  const en = dil !== "tr", ad = (en ? BRC_EN : BRC_TR)[burc];
   const ne = donem === "gun" ? (en ? `today (${anahtar})` : `bugün (${anahtar})`) : donem === "ay" ? (en ? `the month ${anahtar}` : `${anahtar} ayı`) : (en ? `the year ${anahtar}` : `${anahtar} yılı`);
   let v = null;
-  for (let i = 0; i < 2 && !v; i++) v = dogrula(await openai(`${en ? "You write general horoscopes for a period and cycle tracking app." : "Bir regl ve döngü takip uygulaması için genel burç yorumları yazıyorsun."} ${en ? KURAL_EN : KURAL_TR}\n${sema(donem, en)}`,
-    `${en ? "Sign" : "Burç"}: ${ad}. ${en ? "Period" : "Dönem"}: ${ne}. ${gok ? (en ? "Sky facts: " : "Gökyüzü bilgileri: ") + gok : ""} ${en ? "Write in English." : "Türkçe yaz."}`), donem);
+  for (let i = 0; i < 2 && !v; i++) v = dogrula(await openai(`${en ? "You write general horoscopes for a period and cycle tracking app." : "Bir regl ve döngü takip uygulaması için genel burç yorumları yazıyorsun."} ${en ? KURAL_EN : KURAL_TR}\n${sema(donem, en, DILLER[dil] || "")}`,
+    `${en ? "Sign" : "Burç"}: ${ad}. ${en ? "Period" : "Dönem"}: ${ne}. ${gok ? (en ? "Sky facts: " : "Gökyüzü bilgileri: ") + gok : ""} ${yazDil(dil)}`), donem);
   if (!v) throw new Error("gecersiz cikti");
   await db.from("genel_yorum").upsert({ burc, donem, anahtar, dil, veri: v }, { onConflict: "burc,donem,anahtar,dil", ignoreDuplicates: true });
   const again = await db.from("genel_yorum").select("veri").eq("burc", burc).eq("donem", donem).eq("anahtar", anahtar).eq("dil", dil).maybeSingle();
@@ -97,7 +106,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return j({ hata: "yontem" }, 405);
   let b: any; try { b = await req.json(); } catch { return j({ hata: "govde" }, 400); }
-  const burc = +b.burc, donem = String(b.donem), dil = b.dil === "en" ? "en" : "tr";
+  const burc = +b.burc, donem = String(b.donem), dil = dilAl(b.dil);
   if (!(burc >= 0 && burc <= 11 && Number.isInteger(burc)) || !["gun", "ay", "yil"].includes(donem)) return j({ hata: "parametre" }, 400);
   let tarih = /^\d{4}-\d{2}-\d{2}$/.test(b.tarih) ? b.tarih : istanbulBugun();
   if (Math.abs(Date.parse(tarih) - Date.parse(istanbulBugun())) > 1.5 * 864e5) tarih = istanbulBugun();
@@ -126,7 +135,7 @@ Deno.serve(async (req) => {
       if (once && once.length) return j({ hata: "aylik_hak" }, 402);
       ucretsiz = true;
     }
-    const h = b.harita || {}, en = dil === "en", B = en ? BRC_EN : BRC_TR;
+    const h = b.harita || {}, en = dil !== "tr", B = en ? BRC_EN : BRC_TR;
     const ay = Number.isInteger(h.ay) && h.ay >= 0 && h.ay < 12 ? B[h.ay] : "", as = Number.isInteger(h.as) && h.as >= 0 && h.as < 12 ? B[h.as] : "";
     const ozet = (Array.isArray(b.ozet) ? b.ozet : []).slice(0, 4).map((x: unknown) => temiz(x, 60)).filter((x: string) => /^[\p{L} ,.'’-]+$/u.test(x));
     const genel = await genelGetir(burc, donem, anahtar, dil, gok);
@@ -136,10 +145,10 @@ Deno.serve(async (req) => {
       gok ? `${en ? "Sky facts" : "Gökyüzü bilgileri"}: ${gok}.` : "",
       ozet.length ? `${en ? "What she shared about her week (use gently, never medically)" : "Haftası hakkında paylaştıkları (nazikçe kullan, asla tıbbi yorumlama)"}: ${ozet.join("; ")}.` : "",
       `${en ? "General reading scales for her sign" : "Burcunun genel yorum ölçekleri"}: ${JSON.stringify(genel.olcek)}. ${en ? "Her personal scales should reflect her chart and week; where they differ from the general reading, the text should make the reason felt." : "Kişisel ölçekler haritasını ve haftasını yansıtsın; genel yorumdan farklı olduğu yerde metin bunun nedenini hissettirsin."}`,
-      en ? "Write in English." : "Türkçe yaz.",
+      yazDil(dil),
     ].filter(Boolean).join("\n");
     let v = null;
-    for (let i = 0; i < 2 && !v; i++) v = dogrula(await openai(`${en ? "You write a personal horoscope based on the person's sun, moon and rising signs." : "Kişinin güneş, ay ve yükselen burcuna göre kişiye özel burç yorumu yazıyorsun."} ${en ? KURAL_EN : KURAL_TR}\n${sema(donem, en)}`, kul), donem);
+    for (let i = 0; i < 2 && !v; i++) v = dogrula(await openai(`${en ? "You write a personal horoscope based on the person's sun, moon and rising signs." : "Kişinin güneş, ay ve yükselen burcuna göre kişiye özel burç yorumu yazıyorsun."} ${en ? KURAL_EN : KURAL_TR}\n${sema(donem, en, DILLER[dil] || "")}`, kul), donem);
     if (!v) throw new Error("gecersiz cikti");
     await db.from("kisi_yorum").upsert({ uid, donem, anahtar, dil, veri: v, ucretsiz });
     return j({ veri: v, ucretsiz });
