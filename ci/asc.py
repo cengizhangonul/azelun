@@ -70,7 +70,13 @@ def main():
             for k in ['description', 'keywords', 'promotionalText', 'supportUrl', 'marketingUrl', 'whatsNew']:
                 print(f'     {k}: {json.dumps(a.get(k), ensure_ascii=False)}')
         elif x['type'] == 'builds': show('build ' + x['id'], x, ['version', 'uploadedDate', 'processingState', 'expired', 'minOsVersion'])
-        elif x['type'] == 'appStoreReviewDetails': show('reviewDetail ' + x['id'], x)
+        elif x['type'] == 'appStoreReviewDetails':
+            a = A(x)
+            print('  reviewDetail ' + x['id'] + ':', json.dumps({
+                'contact_dolu': all(bool(a.get(k)) for k in ('contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail')),
+                'demoAccountRequired': a.get('demoAccountRequired'),
+                'demo_hesap_dolu': bool(a.get('demoAccountName')),
+                'notes': a.get('notes')}, ensure_ascii=False))
 
     hdr('EULA (özel)')
     e = get(f'/v1/apps/{aid}/endUserLicenseAgreement', quiet=True)
@@ -166,6 +172,29 @@ def main():
             if x:
                 rel = {k: v.get('data') for k, v in (x.get('relationships') or {}).items() if v.get('data')}
                 print('    item', it['id'], json.dumps(A(x)), json.dumps(rel))
+
+    hdr('HESAPTAKI UYGULAMALAR (ürün durumları; ücretli sözleşme göstergesi)')
+    apps, _ = allpages('/v1/apps', {'limit': 50, 'fields[apps]': 'name,bundleId'})
+    for ap in apps:
+        if not ap: continue
+        st = {}
+        i2, _ = allpages(f"/v1/apps/{ap['id']}/inAppPurchasesV2", {'limit': 50, 'fields[inAppPurchases]': 'state,productId'})
+        for p in i2: st['iap:' + str(A(p).get('state'))] = st.get('iap:' + str(A(p).get('state')), 0) + 1
+        g2, ginc = allpages(f"/v1/apps/{ap['id']}/subscriptionGroups", {'include': 'subscriptions', 'limit': 50})
+        for x in ginc:
+            if x['type'] == 'subscriptions': st['sub:' + str(A(x).get('state'))] = st.get('sub:' + str(A(x).get('state')), 0) + 1
+        v2, _ = allpages(f"/v1/apps/{ap['id']}/appStoreVersions", {'limit': 3, 'fields[appStoreVersions]': 'versionString,appStoreState,platform'})
+        print('  ', A(ap).get('bundleId'), '|', A(ap).get('name'), '| sürümler:', [(A(v).get('versionString'), A(v).get('appStoreState')) for v in v2], '| ürünler:', st)
+
+    hdr('TESTFLIGHT GRUPLARI')
+    bg, _ = allpages(f'/v1/apps/{aid}/betaGroups', {'limit': 20})
+    for g in bg:
+        show('betaGroup ' + g['id'], g, ['name', 'isInternalGroup', 'hasAccessToAllBuilds', 'publicLinkEnabled', 'feedbackEnabled'])
+    bl, _ = allpages(f'/v1/apps/{aid}/betaAppLocalizations', {'limit': 20})
+    for x in bl: show('betaAppLoc', x, ['locale', 'description', 'feedbackEmail' if False else 'locale'])
+    br = get(f'/v1/apps/{aid}/betaAppReviewDetail', quiet=True)
+    if br and br.get('data'):
+        a = A(br['data']); print('  betaReviewDetail:', json.dumps({'demoAccountRequired': a.get('demoAccountRequired'), 'notes': a.get('notes')}, ensure_ascii=False))
 
     hdr('SUBSCRIPTION STATUS URL / diğer')
     show('app urls', app, ['subscriptionStatusUrl', 'subscriptionStatusUrlVersion', 'subscriptionStatusUrlForSandbox', 'subscriptionStatusUrlVersionForSandbox', 'contentRightsDeclaration', 'streamlinedPurchasingEnabled'])
