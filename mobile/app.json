@@ -19,7 +19,12 @@
       "appleTeamId": "33N835G66U",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "CFBundleDevelopmentRegion": "tr"
+        "CFBundleDevelopmentRegion": "en",
+        "CFBundleLocalizations": [
+          "en",
+          "tr"
+        ],
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {
@@ -33,6 +38,14 @@
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW"
       ]
+    },
+    "locales": {
+      "en": {
+        "CFBundleDisplayName": "Azelun"
+      },
+      "tr": {
+        "CFBundleDisplayName": "Azelun"
+      }
     },
     "extra": {
       "revenuecat": {

@@ -1,93 +1,186 @@
 // Azelun uygulama kabuğu: arayüz uygulamaya gömülü web katmanında (WebView) çalışır, internet gerekmez.
 // Kabuk yalnızca telefona özel işleri yapar:
-//  - Abonelik (aylık / haftalık): satın alma App Store'da veya Google Play'de yapılır; Premium durumu
-//    telefondaki geçerli abonelikten okunur ve web katmanına "ent" olarak verilir. Sunucu yoktur.
+//  - Abonelik (aylık / yıllık) ve tek seferlik rapor: satın alma App Store'da veya Google Play'de yapılır.
+//    Ürün adı, süresi, fiyatı ve deneme bilgisi mağazadan okunur ve web katmanına "iap-products" olarak verilir;
+//    Premium durumu telefondaki geçerli haklardan okunur ve "ent" olarak verilir.
 //  - "Satın alımları geri yükle"
-//  - Dış bağlantılar (gizlilik, koşullar, abonelik yönetimi) Safari / tarayıcıda açılır.
+//  - Dış bağlantılar (kullanım koşulları, gizlilik, destek, abonelik yönetimi) Safari / tarayıcıda açılır.
+//  - Cihaz dili ve ülkesi web katmanına verilir (WKWebView'da navigator.language uygulama paketinin diline bağlıdır).
 import React, { useRef, useEffect } from 'react';
-import { StyleSheet, Platform, Linking, View, Text, Pressable, AppState } from 'react-native';
+import { StyleSheet, Platform, Linking, View, Text, Pressable, AppState, Settings, I18nManager } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { WebView } from 'react-native-webview';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
-import { initConnection, fetchProducts, requestPurchase, finishTransaction, purchaseUpdatedListener, purchaseErrorListener, getAvailablePurchases, getTransactionJwsIOS } from 'expo-iap';
+import { initConnection, fetchProducts, requestPurchase, finishTransaction, purchaseUpdatedListener, purchaseErrorListener, getAvailablePurchases, getTransactionJwsIOS, getStorefront, isEligibleForIntroOfferIOS } from 'expo-iap';
 
 import html from './appHtml';
 const HOST = 'azelun.app';
 const SUBS = ['com.azelun.app.burcplus.aylik', 'com.azelun.app.burcplus.yillik'];
 const ONCE = ['com.azelun.app.rapor2027'];
 const SKUS = [...SUBS, ...ONCE];
-// RevenueCat: satışlar RevenueCat panelinde görünsün diye her satın alma (ve geri yükleme) mağaza kanıtıyla birlikte
-// RevenueCat'e bildirilir. Anahtar, uygulamaya gömülebilen herkese açık SDK anahtarıdır (appl_ / goog_).
-// Yenilemeleri RevenueCat, App Store Server Notifications ve Google RTDN ile kendisi izler. Hata satın almayı etkilemez.
+
+// Cihaz dili ve ülkesi (kullanıcının telefon ayarı). iOS: AppleLanguages / AppleLocale; Android: yerel ayar kimliği.
+function deviceLocale() {
+  let lang = '', loc = '', test = '';
+  try {
+    if (Platform.OS === 'ios') {
+      const l = Settings.get('AppleLanguages'); lang = (Array.isArray(l) && l[0]) || '';
+      loc = String(Settings.get('AppleLocale') || '');
+      test = String(Settings.get('azelunTest') || '');   // yalnızca derleme sınamasında başlatma argümanıyla gelir
+    } else {
+      loc = String((I18nManager.getConstants() || {}).localeIdentifier || ''); lang = loc.replace('_', '-');
+    }
+  } catch (e) { }
+  if (!lang) { try { lang = Intl.DateTimeFormat().resolvedOptions().locale || '' } catch (e) { } }
+  const rg = /[-_]([A-Za-z]{2})(?=$|[-_@.])/.exec(loc) || /[-_]([A-Za-z]{2})(?=$|[-_@.])/.exec(lang);
+  return { lang: String(lang || ''), region: rg ? rg[1].toUpperCase() : '', test: /^[a-z-]{2,12}$/.test(test) ? test : '' };
+}
+const DEV = deviceLocale();
+const EN = !(/^tr\b/i.test(DEV.lang) || DEV.region === 'TR');
+
+// RevenueCat: satışlar ve yüklemeler RevenueCat panelinde görünsün diye uygulama açılışında rastgele uygulama kimliği
+// kaydedilir, her satın alma (ve geri yükleme) mağaza kanıtıyla birlikte bildirilir. Anahtar, uygulamaya gömülebilen
+// herkese açık SDK anahtarıdır (appl_ / goog_). Yenilemeleri RevenueCat, App Store Server Notifications ve Google RTDN
+// ile kendisi izler. Buradaki hiçbir hata satın almayı ya da uygulamayı etkilemez.
 const RC_KEY = (Constants.expoConfig?.extra?.revenuecat || {})[Platform.OS] || '';
 const RC_UUID = /^[0-9a-f-]{36}$/i;
-async function toRevenueCat(p, userId) {
+const rcUser = uid => (RC_UUID.test(uid || '') ? 'azl_' + uid : '');
+async function rcFetch(path, init) {
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000);
+  try {
+    return await fetch('https://api.revenuecat.com/v1' + path, { ...init, signal: ctl.signal,
+      headers: { Authorization: `Bearer ${RC_KEY}`, 'X-Platform': Platform.OS, 'Content-Type': 'application/json', ...(init && init.headers) } });
+  } finally { clearTimeout(tm) }
+}
+async function rcHello(uid) {
+  const u = rcUser(uid); if (!RC_KEY || !u) return false;
+  try { const r = await rcFetch('/subscribers/' + encodeURIComponent(u), { method: 'GET' }); return !!(r && r.ok) } catch (e) { return false }
+}
+async function toRevenueCat(p, uid) {
   if (!RC_KEY || !p) return;
   try {
     let token = '';
     if (Platform.OS === 'ios') { try { token = (await getTransactionJwsIOS(p.productId)) || '' } catch (e) { } if (!token) token = p.purchaseToken || '' }
     else token = p.purchaseToken || p.purchaseTokenAndroid || '';
     if (!token) return;
-    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000);
-    await fetch('https://api.revenuecat.com/v1/receipts', { method: 'POST', signal: ctl.signal,
-      headers: { Authorization: `Bearer ${RC_KEY}`, 'X-Platform': Platform.OS, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ app_user_id: RC_UUID.test(userId || '') ? 'azl_' + userId : 'azl_unknown', fetch_token: token, product_id: p.productId }) }).finally(() => clearTimeout(tm));
+    await rcFetch('/receipts', { method: 'POST', body: JSON.stringify({ app_user_id: rcUser(uid) || 'azl_unknown', fetch_token: token, product_id: p.productId }) });
   } catch (e) { }
+}
+
+const errCode = e => String((e && (e.code || e.message)) || e || 'error').slice(0, 120);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// Mağaza ürününü web katmanının beklediği sade biçime çevirir.
+function normProduct(x) {
+  const id = x.id || x.productId;
+  const o = { id, price: x.displayPrice || x.localizedPrice || '', amount: typeof x.price === 'number' ? x.price : null, cur: x.currency || '', per: '', pern: 1, intro: null };
+  try {
+    if (Platform.OS === 'ios') {
+      const u = x.subscriptionPeriodUnitIOS;
+      if (u && u !== 'empty') { o.per = u; o.pern = +x.subscriptionPeriodNumberIOS || 1 }
+      const n = +x.introductoryPriceNumberOfPeriodsIOS || 0, iu = x.introductoryPriceSubscriptionPeriodIOS;
+      if (x.introductoryPricePaymentModeIOS === 'free-trial' && n > 0 && iu && iu !== 'empty') o.intro = { n, unit: iu };
+      o.group = x.subscriptionGroupIdIOS || '';
+    } else {
+      const U = { D: 'day', W: 'week', M: 'month', Y: 'year' };
+      const iso = s => { const m = /^P(\d+)([DWMY])$/.exec(String(s || '')); return m ? { n: +m[1], unit: U[m[2]] } : null };
+      for (const of of (x.subscriptionOffers || [])) {
+        const ph = (of.pricingPhasesAndroid && of.pricingPhasesAndroid.pricingPhaseList) || [];
+        if (!ph.length) continue;
+        const last = iso(ph[ph.length - 1].billingPeriod);
+        if (last && !o.per) { o.per = last.unit; o.pern = last.n; o.price = ph[ph.length - 1].formattedPrice || o.price }
+        const free = ph.length > 1 && String(ph[0].priceAmountMicros) === '0' ? iso(ph[0].billingPeriod) : null;
+        if (free && !o.intro) { o.intro = free; o.price = ph[ph.length - 1].formattedPrice || o.price }
+      }
+    }
+  } catch (e) { }
+  return o;
 }
 
 export default function App() {
   const web = useRef(null);
   const send = (name, payload) => web.current?.injectJavaScript(`window.__native && window.__native(${JSON.stringify(name)}, ${JSON.stringify(payload)}); true;`);
-  const iap = useRef({ ready: false, products: [], raw: {}, buying: null, uid: '', sent: {} });
+  const iap = useRef({ ready: false, conn: false, products: [], raw: {}, err: '', sf: '', buying: null, uid: '', sent: {}, done: {}, hello: 0, loading: null });
 
-  async function loadProducts() {
-    try {
-      const a = await fetchProducts({ skus: SUBS, type: 'subs' }).catch(() => []);
-      const b = await fetchProducts({ skus: ONCE, type: 'in-app' }).catch(() => []);
-      const list = [...(a || []), ...(b || [])];
-      iap.current.raw = {};
-      iap.current.products = (list || []).map(x => {
-        const id = x.id || x.productId; iap.current.raw[id] = x;
-        return { id, price: x.displayPrice || x.localizedPrice || '', title: x.title || x.displayName || '' };
-      }).filter(x => x.id);
-      iap.current.ready = iap.current.products.length > 0;
-    } catch (e) { }
+  async function connect() {
+    if (iap.current.conn) return true;
+    try { await initConnection(); iap.current.conn = true } catch (e) { iap.current.err = errCode(e) }
+    return iap.current.conn;
   }
 
-  // Geçerli abonelik var mı? (iOS: StoreKit'in güncel hakları, Android: Play'deki etkin abonelikler)
+  // Ürünler mağazadan okunur; boş dönerse kısa aralıkla yeniden denenir (ağ / mağaza gecikmesi).
+  async function loadProductsOnce() {
+    const st = iap.current; let err = '';
+    await connect();
+    const one = async (skus, type) => { try { return (await fetchProducts({ skus, type })) || [] } catch (e) { err = err || errCode(e); return [] } };
+    const list = [...(await one(SUBS, 'subs')), ...(await one(ONCE, 'in-app'))];
+    const raw = {}; const products = [];
+    for (const x of list) { const id = x && (x.id || x.productId); if (!id || raw[id]) continue; raw[id] = x; products.push(normProduct(x)) }
+    if (products.length) {
+      st.raw = raw; st.products = products; st.ready = true; st.err = '';
+      if (Platform.OS === 'ios') {
+        const g = (products.find(p => p.group) || {}).group;
+        if (g) { try { const ok = await isEligibleForIntroOfferIOS(g); if (typeof ok === 'boolean') products.forEach(p => { if (p.intro) p.elig = ok }) } catch (e) { } }
+      }
+    } else { st.ready = false; st.err = err || 'no-products' }
+    try { const sf = await getStorefront(); if (sf) st.sf = String(sf) } catch (e) { }
+    return st.ready;
+  }
+  function loadProducts(force) {
+    const st = iap.current;
+    if (st.ready && !force) return Promise.resolve(true);
+    if (!st.loading) {
+      st.loading = (async () => {
+        for (let i = 0; i < 3; i++) { if (await loadProductsOnce()) break; if (i < 2) await sleep(900 * (i + 1)) }
+        return st.ready;
+      })().finally(() => { st.loading = null });
+    }
+    return st.loading;
+  }
+  const pushProducts = () => send('iap-products', { ok: iap.current.ready, products: iap.current.products, error: iap.current.ready ? '' : iap.current.err, sf: iap.current.sf });
+
+  // Geçerli hak var mı? (iOS: StoreKit'in güncel hakları, Android: Play'deki etkin satın alımlar)
   async function entitlement() {
     try {
       const list = await getAvailablePurchases({ onlyIncludeActiveItemsIOS: true });
       const now = Date.now();
       const act = (list || []).filter(p => p && SKUS.includes(p.productId) && (!p.expirationDateIOS || +p.expirationDateIOS > now));
       iap.current.active = act;
-      return { ok: true, active: act.length > 0, sku: act[0]?.productId || null };
-    } catch (e) { return { ok: false, active: null, error: String(e?.message || e) } }
+      const sub = act.find(p => SUBS.includes(p.productId));
+      return { ok: true, active: act.length > 0, sku: (sub || act[0])?.productId || null };
+    } catch (e) { return { ok: false, active: null, error: errCode(e) } }
   }
   const pushEnt = async () => send('ent', await entitlement());
+
+  // Tamamlanan satın alma: işlem kapatılır, RevenueCat'e bildirilir, hak web katmanına verilir. Aynı işlem bir kez işlenir.
+  async function onPurchased(p) {
+    if (!p || !SKUS.includes(p.productId)) return;
+    const st = iap.current;
+    if (p.purchaseState === 'pending') { if (st.buying) { st.buying = null; send('iap-buy', { ok: false, pending: true }) } return }
+    const k = String(p.transactionId || p.id || p.purchaseToken || p.productId);
+    if (st.done[k]) return; st.done[k] = 1;
+    try { await finishTransaction({ purchase: p, isConsumable: false }) } catch (e) { }
+    const mine = !!st.buying; st.buying = null;
+    toRevenueCat(p, st.uid);
+    const ent = await entitlement();
+    send('ent', ent.ok && ent.active ? ent : { ok: true, active: true, sku: p.productId });
+    if (mine) send('iap-buy', { ok: true, sku: p.productId });
+  }
 
   useEffect(() => {
     let up, er, sub;
     (async () => {
       try {
-        await initConnection();
-        up = purchaseUpdatedListener(async p => {
-          if (!p || !SKUS.includes(p.productId)) return;
-          if (p.purchaseState === 'pending') { if (iap.current.buying) { iap.current.buying = null; send('iap-buy', { ok: false, pending: true }) } return }
-          try { await finishTransaction({ purchase: p, isConsumable: false }) } catch (e) { }
-          const mine = !!iap.current.buying; iap.current.buying = null;
-          toRevenueCat(p, iap.current.uid);
-          const ent = await entitlement();
-          send('ent', ent.ok ? ent : { ok: true, active: true, sku: p.productId });
-          if (mine) send('iap-buy', { ok: true, sku: p.productId });
-        });
+        await connect();
+        up = purchaseUpdatedListener(p => { onPurchased(p) });
         er = purchaseErrorListener(e => {
           if (!iap.current.buying) return;
-          const msg = String((e && (e.code || e.message)) || 'error'); iap.current.buying = null;
+          const msg = errCode(e); iap.current.buying = null;
           send('iap-buy', { ok: false, cancelled: /cancel/i.test(msg), error: msg });
         });
         await loadProducts();
+        pushProducts();
         await pushEnt();
       } catch (e) { send('ent', { ok: false, active: null }) }
     })();
@@ -96,35 +189,53 @@ export default function App() {
   }, []);
 
   async function buy(sku) {
-    if (!iap.current.ready) { await loadProducts(); if (!iap.current.ready) return send('iap-buy', { ok: false, error: 'not-ready' }) }
-    iap.current.buying = sku;
+    const st = iap.current;
+    if (st.buying && Date.now() - (st.buyAt || 0) < 120000) return;   // süren bir satın alma var
+    st.buying = null;
+    if (!st.ready || !st.raw[sku]) { await loadProducts(true); pushProducts(); if (!st.ready || !st.raw[sku]) return send('iap-buy', { ok: false, error: 'not-ready', detail: st.err || 'no-product' }) }
+    st.buying = sku; st.buyAt = Date.now();
     try {
-      const raw = iap.current.raw[sku] || {};
-      const offers = (raw.subscriptionOfferDetailsAndroid || raw.subscriptionOffers || []).map(o => ({ sku, offerToken: o.offerToken })).filter(o => o.offerToken);
+      const raw = st.raw[sku] || {};
+      const offers = (raw.subscriptionOffers || raw.subscriptionOfferDetailsAndroid || []).map(o => ({ sku, offerToken: o.offerTokenAndroid || o.offerToken })).filter(o => o.offerToken);
       const sub = SUBS.includes(sku);
-      await requestPurchase({ request: { apple: { sku, andDangerouslyFinishTransactionAutomatically: false }, google: sub ? { skus: [sku], subscriptionOffers: offers.slice(0, 1) } : { skus: [sku] } }, type: sub ? 'subs' : 'in-app' });
+      const res = await requestPurchase({ request: { apple: { sku, andDangerouslyFinishTransactionAutomatically: false }, google: sub ? { skus: [sku], subscriptionOffers: offers.slice(0, 1) } : { skus: [sku] } }, type: sub ? 'subs' : 'in-app' });
+      // Sonuç hem dinleyiciyle hem dönüş değeriyle gelebilir; ikisi de aynı yerde, bir kez işlenir.
+      for (const p of (Array.isArray(res) ? res : res ? [res] : [])) await onPurchased(p);
+      // iOS'ta satın alma çağrısı işlem bitince döner. Ne sonuç ne hata geldiyse (ör. onay bekleyen ödeme):
+      // hak denetlenir, arayüz serbest bırakılır. Android'de sonuç dinleyicilerden gelir.
+      if (Platform.OS === 'ios') await sleep(2500);
+      if (Platform.OS === 'ios' && st.buying === sku) {
+        const ent = await entitlement(); st.buying = null;
+        if (ent.ok && ent.active && (ent.sku === sku || (st.active || []).some(p => p.productId === sku))) { send('ent', ent); send('iap-buy', { ok: true, sku }) }
+        else send('iap-buy', { ok: false, cancelled: true });
+      }
     } catch (err) {
-      if (iap.current.buying) { iap.current.buying = null; const msg = String((err && (err.code || err.message)) || 'error'); send('iap-buy', { ok: false, cancelled: /cancel/i.test(msg), error: msg }) }
+      if (st.buying) { st.buying = null; const msg = errCode(err); send('iap-buy', { ok: false, cancelled: /cancel/i.test(msg), error: msg }) }
     }
   }
 
   async function onMessage(e) {
     let m; try { m = JSON.parse(e.nativeEvent.data) } catch (err) { return }
-    if (typeof m.uid === 'string' && RC_UUID.test(m.uid)) iap.current.uid = m.uid;
-    if (m.type === 'caps') return send('caps', { iap: true, platform: Platform.OS, version: Constants.expoConfig?.version });
-    if (m.type === 'iap-products') { if (!iap.current.ready) await loadProducts(); return send('iap-products', { ok: iap.current.ready, products: iap.current.products }) }
+    const st = iap.current;
+    if (typeof m.uid === 'string' && RC_UUID.test(m.uid)) {
+      st.uid = m.uid;
+      // açılışta (oturum başına bir kez) RevenueCat'e kayıt: her yeni yükleme panelde görünür
+      if (!st.hello) { st.hello = 1; rcHello(m.uid).then(ok => { if (!ok) st.hello = 0 }) }
+    }
+    if (m.type === 'caps') return send('caps', { iap: true, platform: Platform.OS, version: Constants.expoConfig?.version, lang: DEV.lang, region: DEV.region });
+    if (m.type === 'iap-products') { await loadProducts(!st.ready); return pushProducts() }
     if (m.type === 'iap-buy') { if (!SKUS.includes(m.sku)) return send('iap-buy', { ok: false, error: 'unknown-sku' }); return buy(m.sku) }
     if (m.type === 'iap-restore' || m.type === 'ent') {
       const r = await entitlement(); send('ent', r); if (m.type === 'iap-restore') send('iap-restore', r);
-      // etkin abonelik RevenueCat'e (oturum başına bir kez) bildirilir: başka cihazdan geri yükleme de panelde görünür
-      for (const p of iap.current.active || []) { const k = String(p.transactionId || p.id || p.productId); if (!iap.current.sent[k]) { iap.current.sent[k] = 1; toRevenueCat(p, iap.current.uid) } }
+      // etkin hak RevenueCat'e (oturum başına bir kez) bildirilir: başka cihazdan geri yükleme de panelde görünür
+      for (const p of st.active || []) { const k = String(p.transactionId || p.id || p.productId); if (!st.sent[k]) { st.sent[k] = 1; toRevenueCat(p, st.uid) } }
       return;
     }
     if (m.type === 'notif') {
       try {
-        let st = await Notifications.getPermissionsAsync();
-        if (!st.granted) st = await Notifications.requestPermissionsAsync();
-        if (!st.granted) return send('notif', { ok: false });
+        let ps = await Notifications.getPermissionsAsync();
+        if (!ps.granted) ps = await Notifications.requestPermissionsAsync();
+        if (!ps.granted) return send('notif', { ok: false });
         await Notifications.cancelAllScheduledNotificationsAsync();
         const en = m.lang === 'en';
         await Notifications.scheduleNotificationAsync({
@@ -162,12 +273,12 @@ export default function App() {
         onContentProcessDidTerminate={() => web.current?.reload()}
         renderError={() => (
           <View style={styles.err}>
-            <Text style={styles.errT}>Bağlantı kurulamadı</Text>
-            <Text style={styles.errP}>İnternet bağlantını kontrol edip tekrar dene.</Text>
-            <Pressable style={styles.errB} onPress={() => web.current?.reload()} accessibilityRole="button"><Text style={styles.errBT}>Tekrar dene</Text></Pressable>
+            <Text style={styles.errT}>{EN ? 'Something went wrong' : 'Bir sorun oluştu'}</Text>
+            <Text style={styles.errP}>{EN ? 'Please try again.' : 'Lütfen tekrar dene.'}</Text>
+            <Pressable style={styles.errB} onPress={() => web.current?.reload()} accessibilityRole="button"><Text style={styles.errBT}>{EN ? 'Try again' : 'Tekrar dene'}</Text></Pressable>
           </View>
         )}
-        injectedJavaScriptBeforeContentLoaded={`window.__APP__={platform:${JSON.stringify(Platform.OS)}};true;`}
+        injectedJavaScriptBeforeContentLoaded={`window.__APP__=${JSON.stringify({ platform: Platform.OS, lang: DEV.lang, region: DEV.region, ...(DEV.test ? { test: DEV.test } : {}) })};true;`}
         applicationNameForUserAgent={'AzelunApp/' + Platform.OS} />
     </View>
   );

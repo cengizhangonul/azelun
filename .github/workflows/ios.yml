@@ -9,8 +9,11 @@ on:
         type: choice
         options: [compile, smoke, release]
         default: compile
+  # Dal itmesiyle de çalışır: ios-smoke = simülatör sınaması ve ekran görüntüleri; ios-release = arşiv + TestFlight.
+  push:
+    branches: [ios-smoke, ios-release]
 concurrency:
-  group: ios
+  group: ios-${{ github.ref_name }}-${{ inputs.mode || 'push' }}
   cancel-in-progress: true
 jobs:
   build:
@@ -21,6 +24,7 @@ jobs:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       BUILD_NUMBER: ${{ github.run_number }}
+      MODE: ${{ inputs.mode || (github.ref_name == 'ios-release' && 'release') || (github.ref_name == 'ios-smoke' && 'smoke') || 'compile' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -50,7 +54,7 @@ jobs:
           echo "SCHEME=$(basename "$WS" .xcworkspace)" >> "$GITHUB_ENV"
           PL=$(ls ios/*/Info.plist | grep -v Pods | head -1); /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$PL"; echo "CFBundleVersion=$BUILD_NUMBER ($PL)"
       - name: Compile check (unsigned)
-        if: inputs.mode == 'compile'
+        if: env.MODE == 'compile'
         working-directory: mobile
         run: |
           set -o pipefail
@@ -59,7 +63,7 @@ jobs:
             -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             -derivedDataPath build/dd | xcbeautify --renderer github-actions
       - name: Simulator build (Release, unsigned)
-        if: inputs.mode == 'smoke'
+        if: env.MODE == 'smoke'
         working-directory: mobile
         run: |
           set -o pipefail
@@ -67,32 +71,62 @@ jobs:
           xcodebuild build -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO -derivedDataPath build/sim | xcbeautify --renderer github-actions
-      - name: Simulator launch smoke test
-        if: inputs.mode == 'smoke'
+      - name: Simulator smoke test (dil, ödeme ekranı, yasal bağlantılar, iPad)
+        if: env.MODE == 'smoke'
         working-directory: mobile
         run: |
           APP=$(ls -d build/sim/Build/Products/Release-iphonesimulator/*.app | head -1); echo "app: $APP"
           BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"); echo "bundle: $BID"
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')];print(c[-1]['udid'])")
-          echo "sim: $UDID"; xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl install "$UDID" "$APP"
-          START=$(date +%s)
-          xcrun simctl launch "$UDID" "$BID"
-          sleep 40
-          mkdir -p smoke; xcrun simctl io "$UDID" screenshot smoke/after40s.png || true
-          RUN=$(xcrun simctl spawn "$UDID" launchctl list | grep "$BID" || true); echo "launchctl: $RUN"
+          echo "--- paket dilleri"; ls -d "$APP"/*.lproj || true
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDevelopmentRegion" "$APP/Info.plist"; /usr/libexec/PlistBuddy -c "Print :CFBundleLocalizations" "$APP/Info.plist"
+          pick() { xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          want=sys.argv[1:]
+          d=json.load(sys.stdin)['devices']
+          c=[x for k,v in sorted(d.items()) if 'iOS' in k for x in v]
+          for w in want:
+              m=[x for x in c if x['name']==w] or [x for x in c if x['name'].startswith(w)]
+              if m: print(m[-1]['udid']); break
+          " "$@"; }
+          xcrun simctl list devices available | grep -E "iPhone|iPad" | head -40
+          PH=$(pick "iPhone 17" "iPhone 16" "iPhone"); PAD=$(pick "iPad Air 11-inch (M3)" "iPad Air 11-inch" "iPad Air" "iPad")
+          echo "iphone: $PH  ipad: $PAD"
+          mkdir -p smoke; START=$(date +%s)
+          shot() { # shot <udid> <dosya> <bekleme> <argümanlar...>
+            local U=$1 F=$2 W=$3; shift 3
+            xcrun simctl terminate "$U" com.apple.mobilesafari >/dev/null 2>&1 || true
+            xcrun simctl launch --terminate-running-process "$U" "$BID" "$@" >/dev/null
+            sleep "$W"; xcrun simctl io "$U" screenshot "smoke/$F.png" >/dev/null 2>&1 || true; echo "shot $F"
+          }
+          xcrun simctl boot "$PH"; xcrun simctl bootstatus "$PH" -b; xcrun simctl install "$PH" "$APP"
+          shot "$PH" 01_en_ilk_acilis 45 -AppleLanguages "(en-US)" -AppleLocale en_US
+          shot "$PH" 02_en_odeme 22 -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest pay
+          shot "$PH" 03_en_kosullar_safari 24 -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest kos
+          shot "$PH" 04_en_gizlilik_safari 24 -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest giz
+          shot "$PH" 05_en_ayarlar 18 -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest ayar
+          shot "$PH" 06_tr_odeme 22 -AppleLanguages "(tr-TR)" -AppleLocale tr_TR -azelunTest pay
+          shot "$PH" 07_de_odeme 22 -AppleLanguages "(de-DE)" -AppleLocale de_DE -azelunTest pay
+          shot "$PH" 08_en_tr_bolge_ilk_acilis 20 -AppleLanguages "(en-TR)" -AppleLocale en_TR
+          RUN=$(xcrun simctl spawn "$PH" launchctl list | grep "$BID" || true); echo "launchctl: $RUN"
+          PID=$(echo "$RUN" | awk '{print $1}'); if [ -z "$PID" ] || [ "$PID" = "-" ]; then echo "::error::uygulama çalışmıyor"; exit 1; fi
+          xcrun simctl shutdown "$PH" || true
+          if [ -n "$PAD" ]; then
+            xcrun simctl boot "$PAD"; xcrun simctl bootstatus "$PAD" -b; xcrun simctl install "$PAD" "$APP"
+            shot "$PAD" 09_ipad_en_ilk_acilis 45 -AppleLanguages "(en-US)" -AppleLocale en_US
+            shot "$PAD" 10_ipad_en_odeme 24 -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest pay
+            shot "$PAD" 11_ipad_en_kosullar_safari 26 -AppleLanguages "(en-US)" -AppleLocale en_US -azelunTest kos
+          fi
           CRASH=$(find ~/Library/Logs/DiagnosticReports -newermt "@$START" -name "*.ips" 2>/dev/null | xargs grep -l "$BID" 2>/dev/null || true)
           if [ -n "$CRASH" ]; then echo "::error::crash log"; head -c 6000 $CRASH; exit 1; fi
-          PID=$(echo "$RUN" | awk '{print $1}'); if [ -z "$PID" ] || [ "$PID" = "-" ]; then echo "::error::uygulama çalışmıyor"; exit 1; fi
-          echo "OK: uygulama 40 sn sonra hâlâ çalışıyor (pid $PID)"
+          ls -la smoke; echo "OK: sınama tamamlandı"
       - uses: actions/upload-artifact@v4
-        if: always() && inputs.mode == 'smoke'
+        if: always() && env.MODE == 'smoke'
         with:
-          name: smoke-screenshot
+          name: smoke-screenshots
           path: mobile/smoke/
           if-no-files-found: ignore
       - name: Write API key (not printed)
-        if: inputs.mode == 'release'
+        if: env.MODE == 'release'
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
@@ -100,7 +134,7 @@ jobs:
           printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/private_keys/AuthKey_${ASC_KEY_ID}.p8"
           chmod 600 "$RUNNER_TEMP/private_keys/AuthKey_${ASC_KEY_ID}.p8"
       - name: Archive (unsigned; signing happens at export via API key)
-        if: inputs.mode == 'release'
+        if: env.MODE == 'release'
         working-directory: mobile
         run: |
           set -o pipefail
@@ -111,16 +145,18 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             | xcbeautify --renderer github-actions
       - name: Check archive contents
-        if: inputs.mode == 'release'
+        if: env.MODE == 'release'
         working-directory: mobile
         run: |
           APP=$(ls -d build/App.xcarchive/Products/Applications/*.app | head -1); echo "$APP"
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :ITSAppUsesNonExemptEncryption" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDevelopmentRegion" "$APP/Info.plist"; /usr/libexec/PlistBuddy -c "Print :CFBundleLocalizations" "$APP/Info.plist"
+          ls -d "$APP"/*.lproj || echo "::warning::lproj klasörü yok"
           test -f "$APP/AppIcon60x60@2x.png" || ls "$APP" | grep -i -E "icon|Assets.car" || echo "::warning::ikon bulunamadı"
       - name: Export IPA (cloud signing via API key)
-        if: inputs.mode == 'release'
+        if: env.MODE == 'release'
         working-directory: mobile
         run: |
           set -o pipefail
@@ -132,7 +168,7 @@ jobs:
             | xcbeautify --renderer github-actions
           ls build/ipa
       - name: Upload to TestFlight
-        if: inputs.mode == 'release'
+        if: env.MODE == 'release'
         working-directory: mobile
         run: |
           export API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/private_keys"
