@@ -37,7 +37,8 @@ function deviceLocale() {
   return { lang: String(lang || ''), region: rg ? rg[1].toUpperCase() : '', test: /^[a-z-]{2,12}$/.test(test) ? test : '' };
 }
 const DEV = deviceLocale();
-const EN = !(/^tr\b/i.test(DEV.lang) || DEV.region === 'TR');
+const TZ_TR = (() => { try { return /^(Europe\/Istanbul|Asia\/Istanbul|Turkey)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') } catch (e) { return false } })();
+const EN = !(/^tr\b/i.test(DEV.lang) || DEV.region === 'TR' || TZ_TR);
 
 // RevenueCat: satışlar ve yüklemeler RevenueCat panelinde görünsün diye uygulama açılışında rastgele uygulama kimliği
 // kaydedilir, her satın alma (ve geri yükleme) mağaza kanıtıyla birlikte bildirilir. Anahtar, uygulamaya gömülebilen
