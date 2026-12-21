@@ -7,7 +7,7 @@ on:
 jobs:
   rapor:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q pyjwt cryptography requests
@@ -16,4 +16,5 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: python3 ci/asc_iap.py
+          SUBMIT: "1"
+        run: python3 ci/asc_v101.py
