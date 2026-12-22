@@ -28,8 +28,9 @@ def main():
         print('  deneme 1 ->', st, '' if st < 300 else err(r))
         if st >= 300:
             # fiyat listesi isteniyorsa: aboneliğin satıldığı her ülke için ücretsiz fiyat kaydı
-            av = get(f'/v1/subscriptions/{SUB}/subscriptionAvailability?include=availableTerritories&limit[availableTerritories]=200')
-            terr = [x['id'] for x in (av.get('included') or []) if x['type'] == 'territories']
+            av = get(f'/v1/subscriptions/{SUB}/subscriptionAvailability')
+            tl, _ = allpages(f"/v1/subscriptionAvailabilities/{av['data']['id']}/availableTerritories", {'limit': 200}, cap=10)
+            terr = [x['id'] for x in tl]
             print('  ülke sayısı:', len(terr))
             inc, rel = [], []
             for i, t in enumerate(terr):
