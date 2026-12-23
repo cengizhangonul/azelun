@@ -52,7 +52,7 @@ def main():
     c = codes[0] if codes else None
     if not c:
         st, r = call('POST', '/v1/subscriptionOfferCodeOneTimeUseCodes', {'data': {'type': 'subscriptionOfferCodeOneTimeUseCodes',
-                     'attributes': {'numberOfCodes': 500, 'expirationDate': '2027-06-30'},
+                     'attributes': {'numberOfCodes': 500, 'expirationDate': '2027-06-20'},
                      'relationships': {'offerCode': {'data': {'type': 'subscriptionOfferCodes', 'id': oc['id']}}}}})
         print('  oluştur ->', st, '' if st < 300 else err(r))
         if st >= 300: sys.exit(1)
