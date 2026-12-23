@@ -46,20 +46,29 @@ def main():
         oc = r['data']
     print('  teklif:', A(oc).get('name'), A(oc).get('duration'), A(oc).get('offerMode'), oc['id'])
 
-    hdr('ÖZEL KOD (1 kullanımlık)')
-    import secrets
-    cc, _ = allpages(f"/v1/subscriptionOfferCodes/{oc['id']}/customCodes")
-    if cc:
-        print('  zaten var:', len(cc))
-        print('  SIFRELI:', sifrele('\n'.join(A(x).get('customCode') for x in cc)))
-        return
-    kod = 'AZELUN' + ''.join(secrets.choice('ABCDEFGHJKLMNPQRSTUVWXYZ23456789') for _ in range(8))
-    st, r = call('POST', '/v1/subscriptionOfferCodeCustomCodes', {'data': {'type': 'subscriptionOfferCodeCustomCodes',
-                 'attributes': {'customCode': kod, 'numberOfCodes': 1, 'expirationDate': '2027-03-31'},
-                 'relationships': {'offerCode': {'data': {'type': 'subscriptionOfferCodes', 'id': oc['id']}}}}})
-    print('  1 kullanımlık özel kod ->', st, '' if st < 300 else err(r))
-    if st < 300:
-        print('  SIFRELI:', sifrele(kod))
+    hdr('TEK KULLANIMLIK KODLAR (500)')
+    import re
+    codes, _ = allpages(f"/v1/subscriptionOfferCodes/{oc['id']}/oneTimeUseCodes")
+    c = codes[0] if codes else None
+    if not c:
+        st, r = call('POST', '/v1/subscriptionOfferCodeOneTimeUseCodes', {'data': {'type': 'subscriptionOfferCodeOneTimeUseCodes',
+                     'attributes': {'numberOfCodes': 500, 'expirationDate': '2027-06-30'},
+                     'relationships': {'offerCode': {'data': {'type': 'subscriptionOfferCodes', 'id': oc['id']}}}}})
+        print('  oluştur ->', st, '' if st < 300 else err(r))
+        if st >= 300: sys.exit(1)
+        c = r['data']
+    print('  küme:', c['id'], A(c).get('numberOfCodes'), A(c).get('expirationDate'))
+    for _ in range(40):
+        rr = requests.get(f"{BASE}/v1/subscriptionOfferCodeOneTimeUseCodes/{c['id']}/values",
+                          headers={'Authorization': 'Bearer ' + token()}, timeout=60)
+        if rr.status_code == 200 and rr.text.strip():
+            kods = [l.strip().strip('"') for l in rr.text.splitlines() if re.fullmatch(r'"?[A-Z0-9]{8,20}"?', l.strip())]
+            print('  kod sayısı:', len(kods))
+            if kods:
+                print('  SIFRELI:', sifrele(kods[0]))
+                return
+        print('  bekleniyor', rr.status_code); time.sleep(60)
+    print('  kodlar henüz hazır değil')
 
 if __name__ == '__main__':
     main()
