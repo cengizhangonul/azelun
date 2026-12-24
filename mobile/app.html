@@ -384,6 +384,10 @@ input[type=date],input[type=time]{display:block;width:100%;max-width:100%;min-wi
 .rew{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px}
 .rew b{font-size:64px;font-weight:800;line-height:1}
 @media(max-width:600px){.ovx{padding-top:28px}.toast{bottom:86px}}
+/* Android'de klavye açılınca ekran yarıya iner: ad alanı ile İleri düğmesi birlikte görünsün */
+@media(max-height:440px){html.app .ovx{padding:12px 24px 0}html.app .ovx .dots,html.app .ovx .dils,html.app .ovx .obx>svg,html.app .ovx .obx>img,html.app .ovx h2+p{display:none}
+html.app .obx{gap:8px;justify-content:flex-start;padding-bottom:8px}html.app .obx h2{font-size:22px}
+html.app .ovx>.acts{position:sticky;bottom:0;z-index:2;flex:none;margin:0!important;padding:8px 0 10px;background:var(--bg)}html.app .ovx .tin,html.app .ovx input{scroll-margin:12px 0 84px}}
 </style>
 <style>
 .side{display:grid;gap:30px;align-content:start;width:100%;max-width:720px}
@@ -1097,6 +1101,7 @@ let sumN=false;
 /* Gün değişimi: uygulama açık kalırsa gece yarısından sonra "bugün" yenilenir; açık kayıt penceresi kendi gününde kalır */
 function gunYenile(){const n=iso(new Date());if(n===T)return;const ay=T.slice(0,8)+'01',y=n.slice(0,8)+'01';T=n;AYT=null;if(mon===ay)mon=y;if(dmon===ay)dmon=y;if(S.onb&&!sh.classList.contains('on'))keep(render)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)gunYenile()});
+if((window.__APP__||{}).platform==='android')addEventListener('resize',()=>{const e=document.activeElement;if(e&&/^(INPUT|TEXTAREA)$/.test(e.tagName))e.scrollIntoView({block:'nearest'})});
 document.addEventListener('click',gunYenile,true);setInterval(gunYenile,30000);
 function shSum(m){
   const l3=m.cyc.slice(-3).reverse();const top=patterns(m).slice(0,4);
