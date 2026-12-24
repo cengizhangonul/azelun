@@ -62,12 +62,18 @@ def main():
         rr = requests.get(f"{BASE}/v1/subscriptionOfferCodeOneTimeUseCodes/{c['id']}/values",
                           headers={'Authorization': 'Bearer ' + token()}, timeout=60)
         if rr.status_code == 200 and rr.text.strip():
-            kods = [l.strip().strip('"') for l in rr.text.splitlines() if re.fullmatch(r'"?[A-Z0-9]{8,20}"?', l.strip())]
+            ls = [l for l in rr.text.splitlines() if l.strip()]
+            print('  satır:', len(ls), '| biçim:', [re.sub(r'[A-Za-z0-9]', 'X', l)[:40] for l in ls[:3]])
+            kods = []
+            for l in ls:
+                for tok in re.split(r'[,;\s"]+', l):
+                    if re.fullmatch(r'[A-Za-z0-9]{6,24}', tok) and not tok.lower().startswith(('code', 'offer')):
+                        kods.append(tok); break
             print('  kod sayısı:', len(kods))
             if kods:
                 print('  SIFRELI:', sifrele(kods[0]))
                 return
-        print('  bekleniyor', rr.status_code); time.sleep(60)
+        print('  bekleniyor', rr.status_code); time.sleep(30)
     print('  kodlar henüz hazır değil')
 
 if __name__ == '__main__':
