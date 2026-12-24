@@ -58,15 +58,17 @@ async function rcHello(uid) {
   const u = rcUser(uid); if (!RC_KEY || !u) return false;
   try { const r = await rcFetch('/subscribers/' + encodeURIComponent(u), { method: 'GET' }); return !!(r && r.ok) } catch (e) { return false }
 }
+// true: RevenueCat makbuzu kabul etti
 async function toRevenueCat(p, uid) {
-  if (!RC_KEY || !p) return;
+  if (!RC_KEY || !p) return false;
   try {
     let token = '';
     if (Platform.OS === 'ios') { try { token = (await getTransactionJwsIOS(p.productId)) || '' } catch (e) { } if (!token) token = p.purchaseToken || '' }
     else token = p.purchaseToken || p.purchaseTokenAndroid || '';
-    if (!token) return;
-    await rcFetch('/receipts', { method: 'POST', body: JSON.stringify({ app_user_id: rcUser(uid) || 'azl_unknown', fetch_token: token, product_id: p.productId }) });
-  } catch (e) { }
+    if (!token) return false;
+    const r = await rcFetch('/receipts', { method: 'POST', body: JSON.stringify({ app_user_id: rcUser(uid) || 'azl_unknown', fetch_token: token, product_id: p.productId }) });
+    return !!(r && r.ok);
+  } catch (e) { return false }
 }
 
 const errCode = e => String((e && (e.code || e.message)) || e || 'error').slice(0, 120);
@@ -146,7 +148,7 @@ export default function App() {
     try {
       const list = await getAvailablePurchases({ onlyIncludeActiveItemsIOS: true });
       const now = Date.now();
-      const act = (list || []).filter(p => p && SKUS.includes(p.productId) && (!p.expirationDateIOS || +p.expirationDateIOS > now));
+      const act = (list || []).filter(p => p && SKUS.includes(p.productId) && p.purchaseState !== 'pending' && !p.isSuspendedAndroid && (!p.expirationDateIOS || +p.expirationDateIOS > now));
       iap.current.active = act;
       const sub = act.find(p => SUBS.includes(p.productId));
       if (act.length) return { ok: true, active: true, sku: (sub || act[0]).productId };
@@ -235,11 +237,13 @@ export default function App() {
     if (m.type === 'iap-restore' || m.type === 'ent') {
       const r = await entitlement(); send('ent', r); if (m.type === 'iap-restore') send('iap-restore', r);
       // etkin hak RevenueCat'e (oturum başına bir kez) bildirilir: başka cihazdan geri yükleme de panelde görünür
-      for (const p of st.active || []) { const k = String(p.transactionId || p.id || p.productId); if (!st.sent[k]) { st.sent[k] = 1; toRevenueCat(p, st.uid) } }
+      for (const p of st.active || []) { const k = String(p.transactionId || p.id || p.productId); if (!st.sent[k]) { st.sent[k] = 1; toRevenueCat(p, st.uid).then(ok => { if (!ok) delete st.sent[k] }) } }
       return;
     }
     if (m.type === 'notif') {
       try {
+        // Android 13+: kanal kurulmadan izin penceresi açılmaz
+        if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync('default', { name: 'Azelun', importance: Notifications.AndroidImportance.DEFAULT });
         let ps = await Notifications.getPermissionsAsync();
         if (!ps.granted) ps = await Notifications.requestPermissionsAsync();
         if (!ps.granted) return send('notif', { ok: false });
