@@ -7,7 +7,8 @@
 //  - Dış bağlantılar (kullanım koşulları, gizlilik, destek, abonelik yönetimi) Safari / tarayıcıda açılır.
 //  - Cihaz dili ve ülkesi web katmanına verilir (WKWebView'da navigator.language uygulama paketinin diline bağlıdır).
 import React, { useRef, useEffect, useState } from 'react';
-import { StyleSheet, Platform, Linking, View, Text, Pressable, AppState, Settings, I18nManager, Share } from 'react-native';
+import { StyleSheet, Platform, Linking, View, Text, Pressable, AppState, Settings, I18nManager, Share, Keyboard, useColorScheme } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { WebView } from 'react-native-webview';
 import * as Notifications from 'expo-notifications';
@@ -101,7 +102,22 @@ function normProduct(x) {
   return o;
 }
 
-export default function App() {
+// Android: uygulama ekranın kenarına kadar uzanır; içerik durum çubuğunun, alttaki gezinme düğmelerinin ve klavyenin altında kalmasın.
+// Klavye yüksekliği gezinme çubuğunu içermez, o yüzden ikisi toplanır. iPhone'da kenarları web katmanı kendisi ayarlar.
+function Kenar({ style, children }) {
+  const ins = useSafeAreaInsets(); const [klavye, setKlavye] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const a = Keyboard.addListener('keyboardDidShow', e => setKlavye(Math.max(0, e?.endCoordinates?.height || 0)));
+    const k = Keyboard.addListener('keyboardDidHide', () => setKlavye(0));
+    return () => { a.remove(); k.remove() };
+  }, []);
+  return <View style={[style, Platform.OS === 'android' && { paddingTop: ins.top, paddingLeft: ins.left, paddingRight: ins.right, paddingBottom: ins.bottom + klavye }]}>{children}</View>;
+}
+export default function App() { return <SafeAreaProvider><Uygulama /></SafeAreaProvider> }
+
+function Uygulama() {
+  const koyu = useColorScheme() === 'dark';
   const web = useRef(null);
   // Android: bellek dolunca sistem web görünümünü kapatır; ekran boş kalmasın diye yeniden kurulur (dakikada en çok 3 kez)
   const [webNo, setWebNo] = useState(0); const dustu = useRef([]);
@@ -277,7 +293,7 @@ export default function App() {
   }
 
   return (
-    <View style={styles.root}>
+    <Kenar style={[styles.root, koyu && { backgroundColor: '#1B0F1A' }]}>
       <StatusBar style="auto" />
       <WebView key={webNo} ref={web} onRenderProcessGone={webYenile} source={{ html, baseUrl: 'https://azelun.app/' }} style={styles.root} originWhitelist={['*']}
         javaScriptEnabled domStorageEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false}
@@ -295,7 +311,7 @@ export default function App() {
         )}
         injectedJavaScriptBeforeContentLoaded={`window.__APP__=${JSON.stringify({ platform: Platform.OS, lang: DEV.lang, region: DEV.region, ...(DEV.test ? { test: DEV.test } : {}) })};true;`}
         applicationNameForUserAgent={'AzelunApp/' + Platform.OS} />
-    </View>
+    </Kenar>
   );
 }
 const styles = StyleSheet.create({
