@@ -40,12 +40,8 @@
       ]
     },
     "locales": {
-      "en": {
-        "CFBundleDisplayName": "Azelun"
-      },
-      "tr": {
-        "CFBundleDisplayName": "Azelun"
-      }
+      "en": { "ios": { "CFBundleDisplayName": "Azelun" } },
+      "tr": { "ios": { "CFBundleDisplayName": "Azelun" } }
     },
     "extra": {
       "revenuecat": {

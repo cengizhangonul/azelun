@@ -6,7 +6,7 @@
 //  - "Satın alımları geri yükle"
 //  - Dış bağlantılar (kullanım koşulları, gizlilik, destek, abonelik yönetimi) Safari / tarayıcıda açılır.
 //  - Cihaz dili ve ülkesi web katmanına verilir (WKWebView'da navigator.language uygulama paketinin diline bağlıdır).
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { StyleSheet, Platform, Linking, View, Text, Pressable, AppState, Settings, I18nManager, Share } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { WebView } from 'react-native-webview';
@@ -103,6 +103,9 @@ function normProduct(x) {
 
 export default function App() {
   const web = useRef(null);
+  // Android: bellek dolunca sistem web görünümünü kapatır; ekran boş kalmasın diye yeniden kurulur (dakikada en çok 3 kez)
+  const [webNo, setWebNo] = useState(0); const dustu = useRef([]);
+  function webYenile() { const t = Date.now(); dustu.current = dustu.current.filter(x => t - x < 60000); if (dustu.current.length < 3) { dustu.current.push(t); setWebNo(n => n + 1) } }
   const send = (name, payload) => web.current?.injectJavaScript(`window.__native && window.__native(${JSON.stringify(name)}, ${JSON.stringify(payload)}); true;`);
   const iap = useRef({ ready: false, conn: false, products: [], raw: {}, err: '', sf: '', buying: null, uid: '', sent: {}, done: {}, hello: 0, loading: null });
 
@@ -276,7 +279,7 @@ export default function App() {
   return (
     <View style={styles.root}>
       <StatusBar style="auto" />
-      <WebView ref={web} source={{ html, baseUrl: 'https://azelun.app/' }} style={styles.root} originWhitelist={['*']}
+      <WebView key={webNo} ref={web} onRenderProcessGone={webYenile} source={{ html, baseUrl: 'https://azelun.app/' }} style={styles.root} originWhitelist={['*']}
         javaScriptEnabled domStorageEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false}
         allowsBackForwardNavigationGestures={false} setSupportMultipleWindows={false}
         scalesPageToFit={false} bounces={false} textZoom={100} overScrollMode="never"
